@@ -23,6 +23,7 @@ FLATPAKS=(
     org.godotengine.Godot     # Godot 4
     net.retrodeck.retrodeck   # RetroDECK: emulators + ES-DE
     org.kde.krita             # Krita
+    org.blender.Blender       # Blender
     md.obsidian.Obsidian      # Obsidian
     com.discordapp.Discord    # Discord
 )
