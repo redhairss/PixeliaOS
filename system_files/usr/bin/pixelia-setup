@@ -26,6 +26,8 @@ FLATPAKS=(
     org.blender.Blender       # Blender
     md.obsidian.Obsidian      # Obsidian
     com.discordapp.Discord    # Discord
+    net.lutris.Lutris         # Lutris: Windows games and launchers (FFXI, WoW, CoH, PSU)
+    com.heroicgameslauncher.hgl  # Heroic: Epic, GOG and Amazon games
 )
 
 echo "${TEAL}PIXELIA${RESET}OS setup"
