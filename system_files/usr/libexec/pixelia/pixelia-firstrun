@@ -1,0 +1,14 @@
+#!/bin/bash
+# Started at login (see /etc/xdg/autostart/pixelia-firstrun.desktop).
+# Opens a terminal running pixelia-setup until setup has finished once.
+
+[ -f "${HOME}/.config/pixelia/setup-done" ] && exit 0
+
+WINDOW=/usr/libexec/pixelia/pixelia-setup-window
+if command -v ptyxis >/dev/null; then
+    exec ptyxis --new-window -x "${WINDOW}"
+elif command -v konsole >/dev/null; then
+    exec konsole -e "${WINDOW}"
+elif command -v xdg-terminal-exec >/dev/null; then
+    exec xdg-terminal-exec "${WINDOW}"
+fi

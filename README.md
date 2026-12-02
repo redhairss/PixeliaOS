@@ -11,7 +11,9 @@ A retro pixel-art gaming and game-dev OS for one PC, built on [Bazzite](https://
 | --- | --- |
 | Pixel crystal boot splash (Plymouth) | `system_files/usr/share/plymouth/themes/pixelia/` |
 | Pixelify Sans and VT323 fonts (SIL Open Font License) | `system_files/usr/share/fonts/pixelia/` |
-| One-time setup script | `system_files/usr/bin/pixelia-setup` |
+| One-time setup script (opens by itself on first login) | `system_files/usr/bin/pixelia-setup`, `system_files/usr/libexec/pixelia/` |
+| One-line installer from stock Bazzite | `install.sh` |
+| Windows PC-day setup script | `windows/setup.ps1` |
 | GitHub CLI and Git LFS | `build_files/build.sh` |
 
 Every build runs two automatic checks (see `build_files/build.sh`):
@@ -21,16 +23,27 @@ Every build runs two automatic checks (see `build_files/build.sh`):
 
 The image builds unsigned until a `SIGNING_SECRET` repo secret is added (see below).
 
-## Install (new PC)
+## PC day
 
-1. Install stock Bazzite (Desktop, NVIDIA, KDE) on the spare SSD. Follow the design doc's install guide.
-2. Switch to PixeliaOS and reboot:
+**Windows (night 1).** In PowerShell:
+
+```
+irm https://raw.githubusercontent.com/redhairss/pixeliaos/main/windows/setup.ps1 | iex
+```
+
+Makes `C:\GameDev\Projects`, `Vaults` and `Tools`, then installs Claude, Claude Code, Git, GitHub CLI, Git LFS, Node.js LTS, Python, uv, ffmpeg, Chrome, Steam, Discord, OBS, Obsidian, Blender, Krita, the itch.io app, Bitwarden and Fedora Media Writer with winget. Godot (match your projects' version), Aseprite and the NVIDIA app stay manual.
+
+**PixeliaOS (night 2).**
+
+1. Install stock Bazzite (Desktop, NVIDIA, KDE) on the old 500 GB M.2. See the design doc's install guide.
+2. In the terminal:
    ```
-   sudo bootc switch ghcr.io/redhairss/pixeliaos:latest
-   systemctl reboot
+   curl -fsSL https://raw.githubusercontent.com/redhairss/pixeliaos/main/install.sh | bash
    ```
-3. Run the one-time setup: `pixelia-setup`
-4. Something broke? `sudo bootc rollback`, then reboot.
+   This switches to `ghcr.io/redhairss/pixeliaos:latest` and offers to reboot.
+3. Log in. `pixelia-setup` opens by itself and installs the apps, signs in to GitHub, downloads the three projects, sets up OBS remote control and installs Claude Code.
+
+Something broke? `sudo bootc rollback`, then reboot. Run setup again any time with `pixelia-setup`.
 
 ## Later: turn on image signing
 

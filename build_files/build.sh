@@ -5,7 +5,7 @@ set -ouex pipefail
 
 ### 1. Copy PixeliaOS files (splash theme, fonts, setup script) into the image
 cp -avf "/ctx/system_files"/. /
-chmod 0755 /usr/bin/pixelia-setup
+chmod 0755 /usr/bin/pixelia-setup /usr/libexec/pixelia/*
 
 ### 2. Packages
 # gh: sign in to GitHub and download Kyle's projects during pixelia-setup

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=PixeliaOS Setup
+Comment=Finish setting up PixeliaOS on first login
+Exec=/usr/libexec/pixelia/pixelia-firstrun
+Icon=utilities-terminal
+NoDisplay=true
+X-KDE-autostart-phase=2

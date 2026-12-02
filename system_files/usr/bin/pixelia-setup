@@ -31,14 +31,14 @@ FLATPAKS=(
 echo "${TEAL}PIXELIA${RESET}OS setup"
 echo "${DIM}This installs your apps, downloads your projects and sets up OBS.${RESET}"
 
-step "1/5  Checking the graphics driver"
+step "1/6  Checking the graphics driver"
 if command -v nvidia-smi >/dev/null && nvidia-smi -L >/dev/null 2>&1; then
     ok "$(nvidia-smi -L | head -n 1)"
 else
     warn "NVIDIA driver not responding. Run 'nvidia-smi' and ask Claude about the output."
 fi
 
-step "2/5  Installing apps (Flatpak)"
+step "2/6  Installing apps (Flatpak)"
 for app in "${FLATPAKS[@]}"; do
     if flatpak info "${app}" >/dev/null 2>&1; then
         ok "${app} already installed"
@@ -49,7 +49,7 @@ for app in "${FLATPAKS[@]}"; do
     fi
 done
 
-step "3/5  Signing in to GitHub"
+step "3/6  Signing in to GitHub"
 if gh auth status >/dev/null 2>&1; then
     ok "Already signed in"
 else
@@ -58,7 +58,7 @@ else
     gh auth setup-git >/dev/null 2>&1 || true
 fi
 
-step "4/5  Downloading your projects to ${PROJECTS_DIR}"
+step "4/6  Downloading your projects to ${PROJECTS_DIR}"
 mkdir -p "${PROJECTS_DIR}"
 git lfs install >/dev/null 2>&1 || true
 for repo in "${!PROJECTS[@]}"; do
@@ -72,7 +72,7 @@ for repo in "${!PROJECTS[@]}"; do
     fi
 done
 
-step "5/5  Setting up OBS remote control (for the PixeliaOS Go Live button)"
+step "5/6  Setting up OBS remote control (for the PixeliaOS Go Live button)"
 OBS_WS_DIR="${HOME}/.var/app/com.obsproject.Studio/config/obs-studio/plugin_config/obs-websocket"
 OBS_WS_CONFIG="${OBS_WS_DIR}/config.json"
 PASS_FILE="${HOME}/.config/pixelia/obs-websocket-password"
@@ -96,6 +96,17 @@ JSON
     ok "Enabled on port 4455; password saved to ${PASS_FILE}"
 fi
 
+step "6/6  Installing Claude Code"
+if command -v claude >/dev/null || [ -x "${HOME}/.local/bin/claude" ]; then
+    ok "Claude Code already installed"
+elif curl -fsSL https://claude.ai/install.sh | bash; then
+    ok "Claude Code installed. Open a new terminal and run: claude"
+else
+    warn "Claude Code install failed. Try again later: curl -fsSL https://claude.ai/install.sh | bash"
+fi
+
+mkdir -p "${HOME}/.config/pixelia"
+touch "${HOME}/.config/pixelia/setup-done"
+
 echo
-echo "${TEAL}Done.${RESET} Optional next step, Claude Code in the terminal:"
-echo "  curl -fsSL https://claude.ai/install.sh | bash"
+echo "${TEAL}Done.${RESET} PixeliaOS is set up. To run this again later: pixelia-setup"

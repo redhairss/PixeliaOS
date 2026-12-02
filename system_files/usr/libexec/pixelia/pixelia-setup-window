@@ -1,0 +1,5 @@
+#!/bin/bash
+# Runs pixelia-setup inside a terminal window and keeps the window open at the end.
+pixelia-setup
+echo
+read -rp "Press Enter to close this window." _
