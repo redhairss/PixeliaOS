@@ -10,7 +10,8 @@ chmod 0755 /usr/bin/pixelia-setup
 ### 2. Packages
 # gh: sign in to GitHub and download Kyle's projects during pixelia-setup
 # git-lfs: in case a game project stores big art or audio files with Git LFS
-dnf5 install -y gh git-lfs
+# plymouth-plugin-script: the splash engine the pixelia theme runs on (not in Bazzite by default)
+dnf5 install -y gh git-lfs plymouth-plugin-script
 
 ### 3. Fonts
 fc-cache -f /usr/share/fonts/pixelia
