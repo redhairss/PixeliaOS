@@ -28,6 +28,7 @@ FLATPAKS=(
     com.discordapp.Discord    # Discord
     net.lutris.Lutris         # Lutris: Windows games and launchers (FFXI, WoW, CoH, PSU)
     com.heroicgameslauncher.hgl  # Heroic: Epic, GOG and Amazon games
+    com.bitwarden.desktop     # Bitwarden password manager
 )
 
 echo "${TEAL}PIXELIA${RESET}OS setup"
