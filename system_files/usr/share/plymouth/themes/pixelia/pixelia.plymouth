@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=PixeliaOS
+Description=Pixel crystal boot splash for PixeliaOS
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/pixelia
+ScriptFile=/usr/share/plymouth/themes/pixelia/pixelia.script

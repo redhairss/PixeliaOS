@@ -1,0 +1,76 @@
+Window.SetBackgroundTopColor(0.043, 0.039, 0.102);
+Window.SetBackgroundBottomColor(0.043, 0.039, 0.102);
+
+center_x = Window.GetX() + Window.GetWidth() / 2;
+center_y = Window.GetY() + Window.GetHeight() / 2;
+
+logo.image = Image("logo.png");
+logo.sprite = Sprite(logo.image);
+logo.y = center_y - logo.image.GetHeight() / 2 - 90;
+logo.sprite.SetPosition(center_x - logo.image.GetWidth() / 2, logo.y, 10);
+
+wordmark.image = Image("wordmark.png");
+wordmark.sprite = Sprite(wordmark.image);
+wordmark.y = logo.y + logo.image.GetHeight() + 28;
+wordmark.sprite.SetPosition(center_x - wordmark.image.GetWidth() / 2, wordmark.y, 10);
+
+block_on = Image("block-on.png");
+block_off = Image("block-off.png");
+block_count = 20;
+block_size = block_on.GetWidth();
+block_gap = 6;
+bar_width = block_count * block_size + (block_count - 1) * block_gap;
+bar_x = center_x - bar_width / 2;
+bar_y = wordmark.y + wordmark.image.GetHeight() + 28;
+
+i = 0;
+while (i < block_count) {
+    blocks[i] = Sprite(block_off);
+    blocks[i].SetPosition(bar_x + i * (block_size + block_gap), bar_y, 10);
+    i++;
+}
+
+fun progress_callback(duration, progress) {
+    lit = Math.Int(progress * block_count);
+    j = 0;
+    while (j < block_count) {
+        if (j < lit)
+            blocks[j].SetImage(block_on);
+        else
+            blocks[j].SetImage(block_off);
+        j++;
+    }
+}
+Plymouth.SetBootProgressFunction(progress_callback);
+
+message_sprite = Sprite();
+message_sprite.SetPosition(center_x, bar_y + 60, 10);
+
+fun message_callback(text) {
+    message_image = Image.Text(text, 0.66, 0.64, 0.82);
+    message_sprite.SetImage(message_image);
+    message_sprite.SetX(center_x - message_image.GetWidth() / 2);
+}
+Plymouth.SetMessageFunction(message_callback);
+
+prompt_sprite = Sprite();
+prompt_sprite.SetPosition(center_x, bar_y + 60, 20);
+
+fun display_password_callback(prompt, bullets) {
+    stars = "";
+    k = 0;
+    while (k < bullets) {
+        stars = stars + "*";
+        k++;
+    }
+    prompt_image = Image.Text(prompt + "  " + stars, 0.93, 0.91, 1.0);
+    prompt_sprite.SetImage(prompt_image);
+    prompt_sprite.SetX(center_x - prompt_image.GetWidth() / 2);
+    prompt_sprite.SetOpacity(1);
+}
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+fun display_normal_callback() {
+    prompt_sprite.SetOpacity(0);
+}
+Plymouth.SetDisplayNormalFunction(display_normal_callback);

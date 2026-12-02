@@ -1,0 +1,100 @@
+#!/bin/bash
+# pixelia-setup: one-time setup for PixeliaOS. Run it once after switching to PixeliaOS:
+#     pixelia-setup
+# Safe to run again; it skips anything that is already done.
+
+set -uo pipefail
+
+TEAL=$'\e[38;2;61;242;208m'; ORANGE=$'\e[38;2;255;163;61m'; DIM=$'\e[2m'; RESET=$'\e[0m'
+step() { echo; echo "${TEAL}▶ $*${RESET}"; }
+ok()   { echo "  ${TEAL}OK${RESET}   $*"; }
+warn() { echo "  ${ORANGE}!!${RESET}   $*"; }
+
+PROJECTS_DIR="${HOME}/Projects"
+GITHUB_USER="redhairss"
+# GitHub repo name -> folder name in ~/Projects
+declare -A PROJECTS=(
+    [lanternbearers]="Lanternbearers"
+    [grindfestmmo]="Grind Fest MMO"
+    [the-drift]="The Drift"
+)
+FLATPAKS=(
+    com.obsproject.Studio     # OBS Studio
+    org.godotengine.Godot     # Godot 4
+    net.retrodeck.retrodeck   # RetroDECK: emulators + ES-DE
+    org.kde.krita             # Krita
+    md.obsidian.Obsidian      # Obsidian
+    com.discordapp.Discord    # Discord
+)
+
+echo "${TEAL}PIXELIA${RESET}OS setup"
+echo "${DIM}This installs your apps, downloads your projects and sets up OBS.${RESET}"
+
+step "1/5  Checking the graphics driver"
+if command -v nvidia-smi >/dev/null && nvidia-smi -L >/dev/null 2>&1; then
+    ok "$(nvidia-smi -L | head -n 1)"
+else
+    warn "NVIDIA driver not responding. Run 'nvidia-smi' and ask Claude about the output."
+fi
+
+step "2/5  Installing apps (Flatpak)"
+for app in "${FLATPAKS[@]}"; do
+    if flatpak info "${app}" >/dev/null 2>&1; then
+        ok "${app} already installed"
+    elif flatpak install -y --noninteractive flathub "${app}"; then
+        ok "${app}"
+    else
+        warn "Could not install ${app}"
+    fi
+done
+
+step "3/5  Signing in to GitHub"
+if gh auth status >/dev/null 2>&1; then
+    ok "Already signed in"
+else
+    echo "  A browser window will open. Sign in as ${GITHUB_USER} and paste the code shown here."
+    gh auth login --hostname github.com --git-protocol https --web || warn "GitHub sign-in did not finish"
+    gh auth setup-git >/dev/null 2>&1 || true
+fi
+
+step "4/5  Downloading your projects to ${PROJECTS_DIR}"
+mkdir -p "${PROJECTS_DIR}"
+git lfs install >/dev/null 2>&1 || true
+for repo in "${!PROJECTS[@]}"; do
+    target="${PROJECTS_DIR}/${PROJECTS[$repo]}"
+    if [ -d "${target}/.git" ]; then
+        ok "${PROJECTS[$repo]} already downloaded"
+    elif gh repo clone "${GITHUB_USER}/${repo}" "${target}"; then
+        ok "${PROJECTS[$repo]}"
+    else
+        warn "Could not download ${GITHUB_USER}/${repo}"
+    fi
+done
+
+step "5/5  Setting up OBS remote control (for the PixeliaOS Go Live button)"
+OBS_WS_DIR="${HOME}/.var/app/com.obsproject.Studio/config/obs-studio/plugin_config/obs-websocket"
+OBS_WS_CONFIG="${OBS_WS_DIR}/config.json"
+PASS_FILE="${HOME}/.config/pixelia/obs-websocket-password"
+if [ -f "${OBS_WS_CONFIG}" ]; then
+    ok "OBS remote control already configured (leaving it alone)"
+else
+    mkdir -p "${OBS_WS_DIR}" "$(dirname "${PASS_FILE}")"
+    OBS_PASS="$(tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 24)"
+    cat > "${OBS_WS_CONFIG}" <<JSON
+{
+  "first_load": false,
+  "server_enabled": true,
+  "server_port": 4455,
+  "alerts_enabled": false,
+  "auth_required": true,
+  "server_password": "${OBS_PASS}"
+}
+JSON
+    printf '%s\n' "${OBS_PASS}" > "${PASS_FILE}"
+    chmod 600 "${PASS_FILE}" "${OBS_WS_CONFIG}"
+    ok "Enabled on port 4455; password saved to ${PASS_FILE}"
+fi
+
+echo
+echo "${TEAL}Done.${RESET} Optional next step, Claude Code in the terminal:"
+echo "  curl -fsSL https://claude.ai/install.sh | bash"
