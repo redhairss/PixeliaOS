@@ -15,6 +15,7 @@ A retro pixel-art gaming and game-dev OS for one PC, built on [Bazzite](https://
 | One-line installer from stock Bazzite | `install.sh` |
 | Windows PC-day setup script | `windows/setup.ps1` |
 | GitHub CLI and Git LFS | `build_files/build.sh` |
+| Google Chrome (for Claude in Chrome) and Opera GX | `build_files/build.sh` |
 
 Every build runs two automatic checks (see `build_files/build.sh`):
 

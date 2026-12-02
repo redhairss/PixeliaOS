@@ -13,6 +13,39 @@ chmod 0755 /usr/bin/pixelia-setup /usr/libexec/pixelia/*
 # plymouth-plugin-script: the splash engine the pixelia theme runs on (not in Bazzite by default)
 dnf5 install -y gh git-lfs plymouth-plugin-script
 
+### 2b. Browsers: Google Chrome (for Claude in Chrome) and Opera GX
+# Chrome installs into /opt. On image-based Fedora /opt points at /var/opt, which the
+# image can't ship files in, so make /opt a real directory inside the image first.
+if [ -L /opt ]; then
+    rm /opt
+    mkdir /opt
+fi
+
+cat > /etc/yum.repos.d/google-chrome.repo <<'REPO'
+[google-chrome]
+name=google-chrome
+baseurl=https://dl.google.com/linux/chrome/rpm/stable/x86_64
+enabled=1
+gpgcheck=1
+gpgkey=https://dl.google.com/linux/linux_signing_key.pub
+REPO
+
+cat > /etc/yum.repos.d/opera.repo <<'REPO'
+[opera]
+name=Opera packages
+type=rpm-md
+baseurl=https://rpm.opera.com/rpm
+enabled=1
+gpgcheck=1
+gpgkey=https://rpm.opera.com/rpmrepo.key
+REPO
+
+dnf5 install -y google-chrome-stable opera-gx-stable
+
+# Leave the repos switched off in the finished image. Browser updates arrive with
+# the image itself, which GitHub rebuilds every day.
+sed -i 's/^enabled=1/enabled=0/' /etc/yum.repos.d/google-chrome.repo /etc/yum.repos.d/opera.repo
+
 ### 3. Fonts
 fc-cache -f /usr/share/fonts/pixelia
 
@@ -42,6 +75,16 @@ else
     echo "::error::CHECK 1 FAIL: pixelia splash theme is NOT in the initramfs" | tee -a "${REPORT}"
     exit 1
 fi
+
+# Browsers must be installed, or the build fails.
+for bin in /usr/bin/google-chrome-stable /usr/bin/opera-gx; do
+    if [ -e "${bin}" ]; then
+        echo "BROWSER PASS: ${bin}" | tee -a "${REPORT}"
+    else
+        echo "::error::BROWSER FAIL: ${bin} is missing" | tee -a "${REPORT}"
+        exit 1
+    fi
+done
 
 # Check 2: the Gaming Mode session launcher (needed for Phase 3). Warning only for now.
 if [ -x /usr/bin/gamescope-session-plus ]; then
