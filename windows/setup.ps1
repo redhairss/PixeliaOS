@@ -9,7 +9,6 @@ function Invoke-PixeliaWindowsSetup {
         @{ Id = 'Anthropic.ClaudeCode';      Name = 'Claude Code' },
         @{ Id = 'Git.Git';                   Name = 'Git' },
         @{ Id = 'GitHub.cli';                Name = 'GitHub CLI' },
-        @{ Id = 'GitHub.GitLFS';             Name = 'Git LFS' },
         @{ Id = 'OpenJS.NodeJS.LTS';         Name = 'Node.js LTS' },
         @{ Id = 'Python.Python.3.13';        Name = 'Python 3.13' },
         @{ Id = 'astral-sh.uv';              Name = 'uv' },
@@ -81,6 +80,7 @@ function Invoke-PixeliaWindowsSetup {
     Write-Host '   - Godot: install the SAME version your projects use, plus export templates'
     Write-Host '   - Aseprite: install it through Steam (or wherever you bought it)'
     Write-Host '   - Restart the PC once so Git, Node, Python and uv show up in new terminals'
+    Write-Host '   - Git LFS comes with Git for Windows: after the restart, check with  git lfs version'
     Write-Host ''
 }
 

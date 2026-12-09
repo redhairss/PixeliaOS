@@ -32,7 +32,7 @@ The image builds unsigned until a `SIGNING_SECRET` repo secret is added (see bel
 irm https://raw.githubusercontent.com/redhairss/pixeliaos/main/windows/setup.ps1 | iex
 ```
 
-Makes `C:\GameDev\Projects`, `Vaults` and `Tools`, then installs Claude, Claude Code, Git, GitHub CLI, Git LFS, Node.js LTS, Python, uv, ffmpeg, Chrome, Steam, Discord, OBS, Obsidian, Blender, Krita, the itch.io app, Bitwarden and Fedora Media Writer with winget. Godot (match your projects' version), Aseprite and the NVIDIA app stay manual.
+Makes `C:\GameDev\Projects`, `Vaults` and `Tools`, then installs Claude, Claude Code, Git, GitHub CLI, Node.js LTS, Python, uv, ffmpeg, Chrome, Steam, Discord, OBS, Obsidian, Blender, Krita, the itch.io app, Bitwarden and Fedora Media Writer with winget. Godot (match your projects' version), Aseprite and the NVIDIA app stay manual.
 
 **PixeliaOS (night 2).**
 
