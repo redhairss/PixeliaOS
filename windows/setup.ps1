@@ -36,6 +36,13 @@ function Invoke-PixeliaWindowsSetup {
         return
     }
 
+    Write-Host '0. Refreshing the winget app list' -ForegroundColor Cyan
+    winget source update --disable-interactivity | Out-Host
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host '   winget source update failed. In an admin terminal run: winget source reset --force   then run this script again.' -ForegroundColor Yellow
+    }
+
+    Write-Host ''
     Write-Host '1. Making the GameDev folders' -ForegroundColor Cyan
     foreach ($dir in 'C:\GameDev\Projects', 'C:\GameDev\Vaults', 'C:\GameDev\Tools') {
         New-Item -ItemType Directory -Force -Path $dir | Out-Null
@@ -46,19 +53,21 @@ function Invoke-PixeliaWindowsSetup {
     Write-Host "2. Installing $($apps.Count) apps (this takes a while; keep this window open)" -ForegroundColor Cyan
     $results = @()
     foreach ($app in $apps) {
-        winget list --id $app.Id --exact --accept-source-agreements *> $null
+        winget list --id $app.Id --exact --source winget --accept-source-agreements *> $null
         if ($LASTEXITCODE -eq 0) {
             Write-Host "   OK  $($app.Name) (already installed)"
             $results += [pscustomobject]@{ App = $app.Name; Result = 'already installed' }
             continue
         }
         Write-Host "   ... $($app.Name)"
-        winget install --id $app.Id --exact --silent --accept-package-agreements --accept-source-agreements *> $null
-        if ($LASTEXITCODE -eq 0) {
+        $out = winget install --id $app.Id --exact --source winget --silent --disable-interactivity --accept-package-agreements --accept-source-agreements 2>&1 | Out-String
+        if ($LASTEXITCODE -eq 0 -or $out -match 'already installed') {
             Write-Host "   OK  $($app.Name)" -ForegroundColor Green
             $results += [pscustomobject]@{ App = $app.Name; Result = 'installed' }
         } else {
             Write-Host "   !!  $($app.Name) failed (code $LASTEXITCODE)" -ForegroundColor Yellow
+            $reason = ($out -split "`r?`n" | Where-Object { $_.Trim() -ne '' } | Select-Object -Last 3) -join ' / '
+            Write-Host "       $reason" -ForegroundColor DarkYellow
             $results += [pscustomobject]@{ App = $app.Name; Result = "FAILED ($LASTEXITCODE)" }
         }
     }
