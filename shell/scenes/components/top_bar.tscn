@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/components/top_bar.gd" id="1_top"]
+[ext_resource type="PackedScene" path="res://scenes/components/wordmark.tscn" id="2_wm"]
+[ext_resource type="Script" path="res://scenes/components/nav_tabs.gd" id="3_nav"]
+[ext_resource type="Script" path="res://scenes/components/pixel_glyph.gd" id="4_glyph"]
+
+[node name="TopBar" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 101)
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+theme_type_variation = &"TopBar"
+script = ExtResource("1_top")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 53
+
+[node name="Wordmark" parent="Row" instance=ExtResource("2_wm")]
+layout_mode = 2
+
+[node name="NavTabs" type="HBoxContainer" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+script = ExtResource("3_nav")
+
+[node name="Status" type="HBoxContainer" parent="Row"]
+layout_mode = 2
+theme_override_constants/separation = 27
+
+[node name="P1" type="HBoxContainer" parent="Row/Status"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="Row/Status/P1"]
+layout_mode = 2
+theme_type_variation = &"DateLabel"
+text = "P1"
+
+[node name="Dot" type="Control" parent="Row/Status/P1"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("4_glyph")
+glyph = &"dot"
+use_accent = true
+
+[node name="Date" type="Label" parent="Row/Status"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DateLabel"
+text = "TUE DEC 1"
+
+[node name="Clock" type="Label" parent="Row/Status"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ClockLabel"
+text = "9:24 PM"
+
+[node name="ClockTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 1.0
+autostart = true

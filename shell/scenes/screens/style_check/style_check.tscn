@@ -1,6 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/screens/style_check/style_check.gd" id="1_check"]
+[ext_resource type="PackedScene" path="res://scenes/components/top_bar.tscn" id="2_top"]
+[ext_resource type="PackedScene" path="res://scenes/components/hint_bar.tscn" id="3_hint"]
+[ext_resource type="PackedScene" path="res://scenes/components/tile.tscn" id="4_tile"]
+[ext_resource type="Script" path="res://scenes/components/block_meter.gd" id="5_meter"]
+[ext_resource type="Script" path="res://scenes/components/go_live_button.gd" id="6_live"]
+[ext_resource type="Script" path="res://scenes/components/pixel_glyph.gd" id="7_glyph"]
 
 [node name="StyleCheck" type="Control"]
 layout_mode = 3
@@ -11,131 +17,309 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_check")
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="Layout" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 64
-theme_override_constants/margin_top = 53
-theme_override_constants/margin_right = 64
-theme_override_constants/margin_bottom = 40
-
-[node name="Rows" type="VBoxContainer" parent="Margin"]
-layout_mode = 2
-theme_override_constants/separation = 37
-
-[node name="Header" type="HBoxContainer" parent="Margin/Rows"]
-layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="PixeliaLabel" type="Label" parent="Margin/Rows/Header"]
-layout_mode = 2
-theme_type_variation = &"TitleLabel"
-text = "PIXELIA"
-
-[node name="OSLabel" type="Label" parent="Margin/Rows/Header"]
+[node name="TopBar" parent="Layout" instance=ExtResource("2_top")]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"TitleLabel"
-text = "OS"
+active_tab = &"home"
 
-[node name="Subtitle" type="Label" parent="Margin/Rows/Header"]
+[node name="Margin" type="MarginContainer" parent="Layout"]
 layout_mode = 2
-theme_type_variation = &"TitleLabel"
-text = " · FOUNDATION CHECK"
+size_flags_vertical = 3
+theme_override_constants/margin_left = 64
+theme_override_constants/margin_top = 37
+theme_override_constants/margin_right = 64
+theme_override_constants/margin_bottom = 29
 
-[node name="Swatches" type="HBoxContainer" parent="Margin/Rows"]
+[node name="Columns" type="HBoxContainer" parent="Layout/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 43
+
+[node name="PaletteCol" type="VBoxContainer" parent="Layout/Margin/Columns"]
+custom_minimum_size = Vector2(453, 0)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Head" type="Label" parent="Layout/Margin/Columns/PaletteCol"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+text = "PALETTE"
+
+[node name="Swatches" type="VBoxContainer" parent="Layout/Margin/Columns/PaletteCol"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 13
 
-[node name="Type" type="VBoxContainer" parent="Margin/Rows"]
+[node name="TypeCol" type="VBoxContainer" parent="Layout/Margin/Columns"]
+custom_minimum_size = Vector2(533, 0)
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 19
 
-[node name="Heading" type="Label" parent="Margin/Rows/Type"]
+[node name="Head" type="Label" parent="Layout/Margin/Columns/TypeCol"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+text = "TYPE"
+
+[node name="T1" type="Label" parent="Layout/Margin/Columns/TypeCol"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Lanternbearers"
+
+[node name="T1n" type="Label" parent="Layout/Margin/Columns/TypeCol"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+text = "PIXELIFY SANS 700 · TITLES · 6PX HARD SHADOW"
+
+[node name="T2" type="Label" parent="Layout/Margin/Columns/TypeCol"]
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
 text = "PROJECTS · LIBRARY"
 
-[node name="Body" type="Label" parent="Margin/Rows/Type"]
+[node name="T2n" type="Label" parent="Layout/Margin/Columns/TypeCol"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+text = "PIXELIFY SANS 700 · HEADINGS, NAV"
+
+[node name="T3" type="Label" parent="Layout/Margin/Columns/TypeCol"]
 layout_mode = 2
 theme_type_variation = &"BodyLabel"
 text = "2.5D action RPG · body and labels"
 
-[node name="Muted" type="Label" parent="Margin/Rows/Type"]
+[node name="T3n" type="Label" parent="Layout/Margin/Columns/TypeCol"]
 layout_mode = 2
-theme_type_variation = &"MutedLabel"
-text = "Secondary text in MUTED"
+theme_type_variation = &"SystemLabel"
+text = "PIXELIFY SANS 400–600 · BODY"
 
-[node name="Accent" type="Label" parent="Margin/Rows/Type"]
+[node name="T4" type="HBoxContainer" parent="Layout/Margin/Columns/TypeCol"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Play" type="Control" parent="Layout/Margin/Columns/TypeCol/T4"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("7_glyph")
+glyph = &"play"
+use_accent = true
+
+[node name="Text" type="Label" parent="Layout/Margin/Columns/TypeCol/T4"]
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
-text = "▶ CONTINUE  9:24 PM"
+text = "CONTINUE  9:24 PM"
 
-[node name="Tip" type="Label" parent="Margin/Rows/Type"]
+[node name="T4n" type="Label" parent="Layout/Margin/Columns/TypeCol"]
 layout_mode = 2
-theme_type_variation = &"TipLabel"
-text = "TIP: PRESS X (OR F) TO SWAP THE ACCENT COLOR"
+theme_type_variation = &"SystemLabel"
+text = "VT323 · CLOCK, HINTS, SYSTEM TEXT"
 
-[node name="Buttons" type="HBoxContainer" parent="Margin/Rows"]
+[node name="Glyphs" type="HBoxContainer" parent="Layout/Margin/Columns/TypeCol"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="PrimaryButton" type="Button" parent="Margin/Rows/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 69)
+[node name="A" type="Control" parent="Layout/Margin/Columns/TypeCol/Glyphs"]
 layout_mode = 2
-theme_type_variation = &"PrimaryButton"
-text = "PRIMARY"
+script = ExtResource("7_glyph")
+glyph = &"a"
 
-[node name="SecondaryButton" type="Button" parent="Margin/Rows/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 69)
+[node name="B" type="Control" parent="Layout/Margin/Columns/TypeCol/Glyphs"]
 layout_mode = 2
-text = "SECONDARY"
+script = ExtResource("7_glyph")
+glyph = &"b"
 
-[node name="GoLiveButton" type="Button" parent="Margin/Rows/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 69)
+[node name="X" type="Control" parent="Layout/Margin/Columns/TypeCol/Glyphs"]
 layout_mode = 2
-theme_type_variation = &"GoLiveButton"
-text = "● GO LIVE"
+script = ExtResource("7_glyph")
+glyph = &"x"
 
-[node name="MenuBox" type="PanelContainer" parent="Margin/Rows"]
+[node name="Y" type="Control" parent="Layout/Margin/Columns/TypeCol/Glyphs"]
 layout_mode = 2
-size_flags_horizontal = 0
+script = ExtResource("7_glyph")
+glyph = &"y"
+
+[node name="Menu" type="Control" parent="Layout/Margin/Columns/TypeCol/Glyphs"]
+layout_mode = 2
+script = ExtResource("7_glyph")
+glyph = &"menu"
+
+[node name="Dot" type="Control" parent="Layout/Margin/Columns/TypeCol/Glyphs"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("7_glyph")
+glyph = &"dot"
+color = Color(1, 0.6392157, 0.23921569, 1)
+
+[node name="Square" type="Control" parent="Layout/Margin/Columns/TypeCol/Glyphs"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("7_glyph")
+glyph = &"square"
+color = Color(0.6627451, 0.6392157, 0.81960785, 1)
+
+[node name="Back" type="Control" parent="Layout/Margin/Columns/TypeCol/Glyphs"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("7_glyph")
+glyph = &"back"
+
+[node name="Down" type="Control" parent="Layout/Margin/Columns/TypeCol/Glyphs"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("7_glyph")
+glyph = &"down"
+
+[node name="GlyphsN" type="Label" parent="Layout/Margin/Columns/TypeCol"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+text = "PIXEL GLYPHS · BUTTON HINTS, DOTS, ARROWS"
+
+[node name="CompCol" type="VBoxContainer" parent="Layout/Margin/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 19
+
+[node name="Head" type="Label" parent="Layout/Margin/Columns/CompCol"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+text = "COMPONENTS"
+
+[node name="MenuBox" type="PanelContainer" parent="Layout/Margin/Columns/CompCol"]
+layout_mode = 2
 theme_type_variation = &"MenuBox"
 
-[node name="Info" type="VBoxContainer" parent="Margin/Rows/MenuBox"]
+[node name="Info" type="VBoxContainer" parent="Layout/Margin/Columns/CompCol/MenuBox"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
-[node name="Title" type="Label" parent="Margin/Rows/MenuBox/Info"]
+[node name="Title" type="Label" parent="Layout/Margin/Columns/CompCol/MenuBox/Info"]
 layout_mode = 2
-theme_type_variation = &"HeadingLabel"
+theme_type_variation = &"SmallLabel"
+theme_override_font_sizes/font_size = 27
 text = "MENU BOX"
 
-[node name="AccentName" type="Label" parent="Margin/Rows/MenuBox/Info"]
+[node name="Note" type="Label" parent="Layout/Margin/Columns/CompCol/MenuBox/Info"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+theme_override_colors/font_color = Color(0.6627451, 0.6392157, 0.81960785, 1)
+text = "4PX #EDE9FF BORDER · 6PX HARD SHADOW · NO ROUNDED CORNERS"
+
+[node name="AccentName" type="Label" parent="Layout/Margin/Columns/CompCol/MenuBox/Info"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SystemLabel"
 text = "ACCENT: CRYSTAL"
 
-[node name="LastInput" type="Label" parent="Margin/Rows/MenuBox/Info"]
+[node name="LastInput" type="Label" parent="Layout/Margin/Columns/CompCol/MenuBox/Info"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SystemLabel"
 text = "LAST INPUT: (press something)"
 
-[node name="Spacer" type="Control" parent="Margin/Rows"]
+[node name="Buttons" type="HBoxContainer" parent="Layout/Margin/Columns/CompCol"]
 layout_mode = 2
-size_flags_vertical = 3
+theme_override_constants/separation = 16
 
-[node name="Hints" type="Label" parent="Margin/Rows"]
+[node name="PrimaryButton" type="Button" parent="Layout/Margin/Columns/CompCol/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+focus_neighbor_bottom = NodePath("../../Tiles/ProjectTile")
+theme_type_variation = &"PrimaryButton"
+text = "PRIMARY"
+
+[node name="SecondaryButton" type="Button" parent="Layout/Margin/Columns/CompCol/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+text = "SECONDARY"
+
+[node name="GoLive" type="Button" parent="Layout/Margin/Columns/CompCol/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+script = ExtResource("6_live")
+
+[node name="Tiles" type="HBoxContainer" parent="Layout/Margin/Columns/CompCol"]
+layout_mode = 2
+theme_override_constants/separation = 21
+
+[node name="ProjectTile" parent="Layout/Margin/Columns/CompCol/Tiles" instance=ExtResource("4_tile")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 144)
+layout_mode = 2
+title = "Lanternbearers"
+subtitle = "2.5D action RPG"
+
+[node name="Tiles2" type="HBoxContainer" parent="Layout/Margin/Columns/CompCol"]
+layout_mode = 2
+theme_override_constants/separation = 21
+
+[node name="GameTile" parent="Layout/Margin/Columns/CompCol/Tiles2" instance=ExtResource("4_tile")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 117)
+layout_mode = 2
+title = "CatsEyeXI"
+subtitle = "FFXI server"
+compact = true
+
+[node name="AddTile" type="Button" parent="Layout/Margin/Columns/CompCol/Tiles2"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 117)
+layout_mode = 2
+theme_type_variation = &"AddTile"
+text = "+ ADD GAME"
+
+[node name="Meters" type="VBoxContainer" parent="Layout/Margin/Columns/CompCol"]
+layout_mode = 2
+theme_override_constants/separation = 13
+
+[node name="Loading" type="HBoxContainer" parent="Layout/Margin/Columns/CompCol/Meters"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Meter" type="Control" parent="Layout/Margin/Columns/CompCol/Meters/Loading"]
+layout_mode = 2
+script = ExtResource("5_meter")
+block_count = 8
+value = 6
+warn_from = 5
+
+[node name="Label" type="Label" parent="Layout/Margin/Columns/CompCol/Meters/Loading"]
 layout_mode = 2
 theme_type_variation = &"SystemLabel"
-text = "Ⓐ SELECT  Ⓑ BACK  Ⓨ SEARCH  Ⓧ SWAP ACCENT  LB/RB TABS  ☰ QUICK MENU"
+theme_override_colors/font_color = Color(0.6627451, 0.6392157, 0.81960785, 1)
+text = "BLOCK METERS · LOADING, VOLUME"
+
+[node name="VolumeRow" type="HBoxContainer" parent="Layout/Margin/Columns/CompCol/Meters"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="VolumeDown" type="Button" parent="Layout/Margin/Columns/CompCol/Meters/VolumeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(59, 53)
+layout_mode = 2
+text = "-"
+
+[node name="Volume" type="Control" parent="Layout/Margin/Columns/CompCol/Meters/VolumeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("5_meter")
+
+[node name="VolumeUp" type="Button" parent="Layout/Margin/Columns/CompCol/Meters/VolumeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(59, 53)
+layout_mode = 2
+text = "+"
+
+[node name="HintBar" parent="Layout" instance=ExtResource("3_hint")]
+layout_mode = 2
+hints = PackedStringArray("a:SELECT", "b:BACK", "y:SEARCH", "x:SWAP ACCENT", "menu:QUICK MENU")
+
+[connection signal="pressed" from="Layout/Margin/Columns/CompCol/Meters/VolumeRow/VolumeDown" to="." method="_on_volume_down"]
+[connection signal="pressed" from="Layout/Margin/Columns/CompCol/Meters/VolumeRow/VolumeUp" to="." method="_on_volume_up"]

@@ -32,6 +32,11 @@ extends StyleBox
 	set(value):
 		shadow_offset = value
 		emit_changed()
+## Dash length in pixels for a dashed border (the "+ Add" tiles). 0 = solid.
+@export var dash: int = 0:
+	set(value):
+		dash = value
+		emit_changed()
 ## When true, App swaps bg_color to the current accent color.
 @export var accent_fill: bool = false
 ## When true, App swaps border_color to the current accent color.
@@ -51,9 +56,29 @@ func _draw(to_canvas_item: RID, rect: Rect2) -> void:
 	if bg_color.a > 0.0:
 		rs.canvas_item_add_rect(to_canvas_item, r.grow(-border_width), bg_color)
 
-	if border_color.a > 0.0 and border_width > 0:
+	if border_color.a > 0.0 and border_width > 0 and dash > 0:
+		_draw_dashed(to_canvas_item, r)
+	elif border_color.a > 0.0 and border_width > 0:
 		var b: float = float(border_width)
 		rs.canvas_item_add_rect(to_canvas_item, Rect2(r.position.x, r.position.y, r.size.x, b), border_color)
 		rs.canvas_item_add_rect(to_canvas_item, Rect2(r.position.x, r.end.y - b, r.size.x, b), border_color)
 		rs.canvas_item_add_rect(to_canvas_item, Rect2(r.position.x, r.position.y + b, b, r.size.y - 2.0 * b), border_color)
 		rs.canvas_item_add_rect(to_canvas_item, Rect2(r.end.x - b, r.position.y + b, b, r.size.y - 2.0 * b), border_color)
+
+
+## Dashed border: equal dashes and gaps, starting with a dash at each corner.
+func _draw_dashed(ci: RID, r: Rect2) -> void:
+	var b: float = float(border_width)
+	var step: float = float(dash * 2)
+	var x: float = r.position.x
+	while x < r.end.x:
+		var w: float = minf(float(dash), r.end.x - x)
+		RenderingServer.canvas_item_add_rect(ci, Rect2(x, r.position.y, w, b), border_color)
+		RenderingServer.canvas_item_add_rect(ci, Rect2(x, r.end.y - b, w, b), border_color)
+		x += step
+	var y: float = r.position.y
+	while y < r.end.y:
+		var h: float = minf(float(dash), r.end.y - y)
+		RenderingServer.canvas_item_add_rect(ci, Rect2(r.position.x, y, b, h), border_color)
+		RenderingServer.canvas_item_add_rect(ci, Rect2(r.end.x - b, y, b, h), border_color)
+		y += step

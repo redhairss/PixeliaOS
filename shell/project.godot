@@ -1,5 +1,10 @@
 ; Engine configuration file.
-; PixeliaOS shell — Godot 4.7.2 (standard build, GDScript only).
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
 
 config_version=5
 
@@ -8,11 +13,11 @@ config_version=5
 config/name="PixeliaOS Shell"
 config/description="The PixeliaOS front end: boot intro, Press Start, Home, Library, Projects, Stream, Config and the Quick menu."
 config/version="0.1.0"
-config/features=PackedStringArray("4.7", "GL Compatibility")
 run/main_scene="res://scenes/main/main.tscn"
-config/icon="res://assets/art/logo-crystal.png"
+config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.0431373, 0.0392157, 0.101961, 1)
 boot_splash/show_image=false
+config/icon="res://assets/art/logo-crystal.png"
 
 [autoload]
 
@@ -79,9 +84,9 @@ quick_menu={
 
 [rendering]
 
+textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-textures/canvas_textures/default_texture_filter=0
+environment/defaults/default_clear_color=Color(0.0431373, 0.0392157, 0.101961, 1)
 2d/snap/snap_2d_transforms_to_pixel=true
 2d/snap/snap_2d_vertices_to_pixel=true
-environment/defaults/default_clear_color=Color(0.0431373, 0.0392157, 0.101961, 1)
