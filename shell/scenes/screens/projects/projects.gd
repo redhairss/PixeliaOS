@@ -1,7 +1,7 @@
 extends Control
 ## Screen 5: Projects. Project list on the left, details on the right.
 ## Ⓐ on a project opens it in Godot, Ⓧ Claude Code, Ⓨ open folder.
-## Phase 1: buttons print what they would run.
+## The buttons run pixelia-dev (see Host).
 
 const TILE_SCENE: PackedScene = preload("res://scenes/components/tile.tscn")
 
@@ -29,8 +29,8 @@ func _ready() -> void:
 	%OpenGodot.pressed.connect(_open_godot)
 	%ClaudeCode.pressed.connect(_claude_code)
 	%OpenFolder.pressed.connect(_open_folder)
-	%Playtest.pressed.connect(func() -> void: _would_run("godot --path \"%s\"" % _project()["folder"]))
-	%PushItch.pressed.connect(func() -> void: _would_run("butler push \"%s/export\" %s" % [_project()["folder"], _project()["online"]]))
+	%Playtest.pressed.connect(func() -> void: _dev("playtest"))
+	%PushItch.pressed.connect(_push_itch)
 	_select(App.selected_project_id)
 	_tiles[App.selected_project_id].grab_focus()
 
@@ -70,15 +70,28 @@ func _select(id: String) -> void:
 
 func _open_godot() -> void:
 	App.last_project_id = App.selected_project_id
-	_would_run("godot --editor --path \"%s\"" % _project()["folder"])
+	_dev("editor")
 
 
 func _claude_code() -> void:
-	_would_run("cd \"%s\" && claude" % _project()["folder"])
+	_dev("claude")
 
 
 func _open_folder() -> void:
-	_would_run("xdg-open \"%s\"" % _project()["folder"])
+	_dev("folder")
+
+
+func _push_itch() -> void:
+	var target: String = _project()["itch"]
+	if target == "":
+		print("Push to itch: %s has no itch.io page set yet" % _project()["name"])
+		return
+	Host.run("pixelia-dev", PackedStringArray(["itch", _project()["folder"], target]))
+
+
+## Run a pixelia-dev action on the selected project's folder.
+func _dev(action: String) -> void:
+	Host.run("pixelia-dev", PackedStringArray([action, _project()["folder"]]))
 
 
 func _would_run(command: String) -> void:

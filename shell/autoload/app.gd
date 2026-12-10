@@ -97,6 +97,7 @@ var projects: Array[Dictionary] = [
 		"folder": "~/Projects/Lanternbearers", "engine": "Godot 4.7.2",
 		"repo": "github.com/redhairss/lanternbearers", "branch": "main",
 		"online": "redhairss.itch.io/lanternbearers", "next": "Steam Next Fest, June 2027",
+		"itch": "redhairss/lanternbearers:linux",
 	},
 	{
 		"id": "grind", "name": "Grind Fest MMO", "genre": "2D MMO",
@@ -105,6 +106,7 @@ var projects: Array[Dictionary] = [
 		"folder": "~/Projects/Grind Fest MMO", "engine": "Godot 4.7.2",
 		"repo": "github.com/redhairss/grindfestmmo", "branch": "main",
 		"online": "itch.io + RaGEZONE · server on VPS", "next": "[next milestone]",
+		"itch": "",
 	},
 	{
 		"id": "drift", "name": "The Drift", "genre": "Monster-part crafting",
@@ -113,6 +115,7 @@ var projects: Array[Dictionary] = [
 		"folder": "~/Projects/The Drift", "engine": "Godot 4.7.2",
 		"repo": "github.com/redhairss/the-drift", "branch": "main",
 		"online": "[not published yet]", "next": "[next milestone]",
+		"itch": "",
 	},
 ]
 

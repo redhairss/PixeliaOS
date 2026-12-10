@@ -1,0 +1,56 @@
+#!/bin/bash
+# pixelia-dev: the shell's project buttons (Home CONTINUE card, Projects screen).
+#
+#   pixelia-dev editor   <folder>          open the project in the Godot editor
+#   pixelia-dev playtest <folder>          run the project's main scene
+#   pixelia-dev claude   <folder>          open Claude Code in a terminal there
+#   pixelia-dev folder   <folder>          open the folder in the file manager
+#   pixelia-dev itch     <folder> <target> butler push <folder>/export <target>
+#
+# <folder> may start with ~ (it's expanded here). Every program is started
+# detached, so this script returns right away and the shell keeps running.
+
+set -euo pipefail
+
+GODOT=(flatpak run org.godotengine.Godot)
+
+die() { echo "pixelia-dev: $*" >&2; exit 1; }
+
+# Start a program fully detached from the shell (its own session, no output).
+detach() { setsid -f "$@" >/dev/null 2>&1 < /dev/null; }
+
+[ $# -ge 2 ] || die "usage: pixelia-dev <editor|playtest|claude|folder|itch> <folder> [target]"
+action="$1"
+folder="${2/#\~/$HOME}"
+[ -d "$folder" ] || die "no such folder: $folder"
+
+case "$action" in
+    editor)
+        detach "${GODOT[@]}" --editor --path "$folder"
+        ;;
+    playtest)
+        detach "${GODOT[@]}" --path "$folder"
+        ;;
+    claude)
+        # A login shell, so ~/.local/bin (where claude lives) is on PATH.
+        detach konsole --workdir "$folder" -e bash -lc 'claude; echo; read -rp "Claude Code exited. Press Enter to close."'
+        ;;
+    folder)
+        detach xdg-open "$folder"
+        ;;
+    itch)
+        target="${3:-}"
+        [ -n "$target" ] || die "itch needs a target like user/game:linux"
+        # In a terminal so Kyle can watch the upload (and log in to butler the first time).
+        detach konsole --workdir "$folder" -e bash -lc "
+            if ! command -v butler >/dev/null; then
+                echo 'butler is not installed. Get it from https://itch.io/docs/butler/'
+            else
+                butler push export '$target'
+            fi
+            echo; read -rp 'Press Enter to close.'"
+        ;;
+    *)
+        die "unknown action: $action"
+        ;;
+esac

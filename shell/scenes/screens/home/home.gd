@@ -33,9 +33,9 @@ func _fill_continue_card() -> void:
 	%ProjectName.text = p["name"]
 	%ProjectInfo.text = "%s · Godot · %s" % [p["genre"], p["folder"]]
 	var path: String = p["folder"]
-	%OpenGodot.pressed.connect(_would_run.bind("godot --editor --path \"%s\"" % path))
-	%ClaudeCode.pressed.connect(_would_run.bind("cd \"%s\" && claude" % path))
-	%Playtest.pressed.connect(_would_run.bind("godot --path \"%s\"" % path))
+	%OpenGodot.pressed.connect(Host.run.bind("pixelia-dev", PackedStringArray(["editor", path])))
+	%ClaudeCode.pressed.connect(Host.run.bind("pixelia-dev", PackedStringArray(["claude", path])))
+	%Playtest.pressed.connect(Host.run.bind("pixelia-dev", PackedStringArray(["playtest", path])))
 
 
 func _fill_projects() -> void:

@@ -1,0 +1,57 @@
+extends Node
+## Host: runs the PixeliaOS helper scripts (pixelia-dev, pixelia-launch, ...).
+## Autoloaded as `Host`.
+##
+## Where the scripts come from:
+## - Exported build (the real session): /usr/libexec/pixelia/ from the image.
+## - Godot editor (Flatpak sandbox): the copies in this repo, under
+##   ../system_files/usr/libexec/pixelia/, so changes can be tried without
+##   rebuilding the OS image. Falls back to /usr/libexec/pixelia/.
+## Inside the Flatpak sandbox, host programs are run with `flatpak-spawn --host`.
+
+const INSTALLED_DIR: String = "/usr/libexec/pixelia/"
+
+var sandboxed: bool = FileAccess.file_exists("/.flatpak-info")
+var _repo_dir: String = ProjectSettings.globalize_path("res://").path_join("../system_files/usr/libexec/pixelia/").simplify_path() + "/"
+
+
+func _ready() -> void:
+	print("Host: sandboxed=%s, scripts from %s" % [sandboxed, _script_dir()])
+
+
+## Start a helper and don't wait for it (launching apps and games).
+## Returns the process id, or -1 if it couldn't start.
+func run(script: String, args: PackedStringArray = []) -> int:
+	var cmd: PackedStringArray = _command(script, args)
+	print("Host run: ", " ".join(cmd))
+	var pid: int = OS.create_process(cmd[0], cmd.slice(1))
+	if pid < 0:
+		push_error("Host: could not start %s" % script)
+	return pid
+
+
+## Run a helper, wait for it and return what it printed ("" on failure).
+## Blocks: use only for quick queries (pixelia-stats, pixelia-steam-list).
+func query(script: String, args: PackedStringArray = []) -> String:
+	var cmd: PackedStringArray = _command(script, args)
+	var output: Array = []
+	var code: int = OS.execute(cmd[0], cmd.slice(1), output, true)
+	if code != 0:
+		push_warning("Host: %s exited with %d: %s" % [script, code, "".join(output).strip_edges()])
+		return ""
+	return "".join(output)
+
+
+## Full command line for a helper, wrapped for the sandbox when needed.
+func _command(script: String, args: PackedStringArray) -> PackedStringArray:
+	var cmd := PackedStringArray([_script_dir() + script])
+	cmd.append_array(args)
+	if sandboxed:
+		cmd = PackedStringArray(["flatpak-spawn", "--host"]) + cmd
+	return cmd
+
+
+func _script_dir() -> String:
+	if sandboxed and DirAccess.dir_exists_absolute(_repo_dir):
+		return _repo_dir
+	return INSTALLED_DIR
