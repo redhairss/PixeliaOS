@@ -25,6 +25,10 @@ var _shown_scenes: Array[String] = []
 var _shown_channels: Array[String] = []
 ## Channel name -> {"mute": Button, "meter": BlockMeter}.
 var _channels: Dictionary[String, Dictionary] = {}
+## Clip file -> length in seconds, from pixelia-dev clips (asked in the
+## background, once per new clip).
+var _clip_seconds: Dictionary = {}
+var _asking_lengths: bool = false
 
 
 func _ready() -> void:
@@ -141,12 +145,42 @@ func _refresh_mixer() -> void:
 
 func _refresh_clips() -> void:
 	var lines: PackedStringArray = []
-	for clip: Dictionary in Obs.recent_clips(2):
-		lines.append("%s · %s" % [String(clip["name"]).get_basename(), App.local_date(clip["modified"])])
+	var clips: Array[Dictionary] = Obs.recent_clips(2)
+	for clip: Dictionary in clips:
+		var parts: PackedStringArray = [String(clip["name"]).get_basename()]
+		var length: String = _length_text(_clip_seconds.get(clip["name"], 0))
+		if length != "":
+			parts.append(length)
+		parts.append(App.local_date(clip["modified"]))
+		lines.append(" · ".join(parts))
+	# Not while recording: the newest file is still growing.
+	if not Obs.recording and not _asking_lengths and clips.any(func(c: Dictionary) -> bool: return not _clip_seconds.has(c["name"])):
+		_asking_lengths = true
+		Host.run_async("pixelia-dev", PackedStringArray(["clips", Obs.home_path(Obs.DEVLOG_DIR)]), _on_clip_lengths)
 	if lines.is_empty():
 		lines.append("NO CLIPS YET")
 	lines.append("SAVED TO ~/%s" % Obs.DEVLOG_DIR)
 	%ClipsText.text = "\n".join(lines)
+
+
+func _on_clip_lengths(result: Dictionary) -> void:
+	_asking_lengths = false
+	var data: Variant = JSON.parse_string(result["output"]) if result["code"] == 0 else null
+	if not data is Dictionary:
+		# No lengths (don't ask again for these); names and dates still show.
+		data = {}
+		for clip: Dictionary in Obs.recent_clips(2):
+			data[clip["name"]] = 0
+	_clip_seconds.merge(data, true)
+	if is_inside_tree():
+		_refresh_clips()
+
+
+## "1:05" for a clip length, "" when unknown.
+static func _length_text(seconds: int) -> String:
+	if seconds <= 0:
+		return ""
+	return "%d:%02d" % [seconds / 60, seconds % 60]
 
 
 func _make_scene(scene: String) -> Button:

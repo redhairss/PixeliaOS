@@ -12,6 +12,9 @@
 #                                          (2d = pixel art, Compatibility;
 #                                          3d = Forward+), git init + first
 #                                          commit. Exit 2 = folder exists.
+#   pixelia-dev clips    <folder>          JSON: {"<file>": seconds} for the 5
+#                                          newest videos there (ffprobe; 0 if
+#                                          unreadable, like one still recording)
 #
 # <folder> may start with ~ (it's expanded here). Every program is started
 # detached, so this script returns right away and the shell keeps running.
@@ -81,7 +84,7 @@ GODOT
     git -C "$folder" commit -q -m "New Godot 4.7 project ($kind)" >/dev/null 2>&1 || true
 }
 
-[ $# -ge 2 ] || die "usage: pixelia-dev <editor|playtest|claude|folder|itch|git|new> <folder> [target]"
+[ $# -ge 2 ] || die "usage: pixelia-dev <editor|playtest|claude|folder|itch|git|new|clips> <folder> [target]"
 action="$1"
 folder="${2/#\~/$HOME}"
 if [ "$action" = new ]; then
@@ -136,6 +139,23 @@ remote = re.sub(r"\.git$", "", remote)
 dirty = bool(git("status", "--porcelain"))
 print(json.dumps({"branch": branch, "dirty": dirty, "remote": remote}))
 GIT
+        ;;
+    clips)
+        python3 - "$folder" <<'CLIPS'
+import json, os, subprocess, sys
+folder = sys.argv[1]
+videos = [f for f in os.listdir(folder) if f.lower().endswith((".mp4", ".mkv", ".mov", ".webm", ".flv"))]
+videos.sort(key=lambda f: os.path.getmtime(os.path.join(folder, f)), reverse=True)
+out = {}
+for f in videos[:5]:
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                        os.path.join(folder, f)], capture_output=True, text=True, timeout=10)
+    try:
+        out[f] = round(float(r.stdout.strip()))
+    except ValueError:
+        out[f] = 0
+print(json.dumps(out))
+CLIPS
         ;;
     *)
         die "unknown action: $action"
