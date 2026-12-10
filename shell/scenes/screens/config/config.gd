@@ -1,7 +1,7 @@
 extends Control
 ## Screen 7: Config. Section list (LB/RB) and the Appearance settings:
 ## accent color, wallpaper, cursor set and size. Plus version, update,
-## rollback and return to desktop. Phase 1: only the look changes for real.
+## rollback and return to desktop. BOOT: open PixeliaOS when Kyle logs in.
 
 const SECTIONS: Array[String] = ["APPEARANCE", "BOOT", "DISPLAY", "AUDIO", "NETWORK", "CONTROLLER", "SYSTEM"]
 const WALLPAPER_NAMES: Dictionary[String, String] = {
@@ -33,6 +33,8 @@ func _ready() -> void:
 	_build_cursors()
 	%Normal.pressed.connect(_set_cursor_large.bind(false))
 	%Large.pressed.connect(_set_cursor_large.bind(true))
+	%BootOn.pressed.connect(_set_login_autostart.bind(true))
+	%BootOff.pressed.connect(_set_login_autostart.bind(false))
 	%CheckUpdate.pressed.connect(_check_update)
 	# Rollback and update open a terminal window that explains and asks.
 	%Rollback.pressed.connect(HostSys.run.bind(["rollback"]))
@@ -63,7 +65,8 @@ func _set_section(s: String) -> void:
 	_section = s
 	%SectionTitle.text = s
 	%Appearance.visible = s == "APPEARANCE"
-	%Later.visible = s != "APPEARANCE"
+	%Boot.visible = s == "BOOT"
+	%Later.visible = s != "APPEARANCE" and s != "BOOT"
 	%Later.text = "%s SETTINGS COME IN A LATER PHASE." % s
 	for b: Button in _section_buttons:
 		var on: bool = b.text == s
@@ -71,8 +74,16 @@ func _set_section(s: String) -> void:
 		b.icon = _arrow_on if on else _arrow_off
 	if s == "APPEARANCE":
 		_swatches[App.ACCENTS.find_key(App.accent)].grab_focus()
+	elif s == "BOOT":
+		(%BootOn if App.login_autostart() else %BootOff).grab_focus()
 	else:
 		%CheckUpdate.grab_focus()
+
+
+func _set_login_autostart(on: bool) -> void:
+	if not App.set_login_autostart(on):
+		App.notify("COULD NOT CHANGE THE LOGIN SETTING")
+	_refresh()
 
 
 func _set_cursor_large(large: bool) -> void:
@@ -99,6 +110,9 @@ func _refresh() -> void:
 		_refresh_label(_walls[id], WALLPAPER_NAMES[id], on)
 	%Normal.set_pressed_no_signal(not App.cursor_large)
 	%Large.set_pressed_no_signal(App.cursor_large)
+	var autostart: bool = App.login_autostart()
+	%BootOn.set_pressed_no_signal(autostart)
+	%BootOff.set_pressed_no_signal(not autostart)
 
 
 ## Label under a swatch/thumb: TEXT and "> NAME" when selected or focused.

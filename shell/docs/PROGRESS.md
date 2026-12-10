@@ -2,6 +2,19 @@
 
 Newest first. Update with the **checkpoint** / **wrap up** keywords (see CLAUDE.md).
 
+## 2026-12-10: Phase 3 step 2, open at login
+
+**Done**
+- Step 1 tested from the image by Kyle: PixeliaOS app shortcut works.
+- Step 2: `/etc/xdg/autostart/pixelia-shell.desktop` opens the shell fullscreen after KDE login. Config > BOOT has an ON/OFF switch (KDE's per-user override, `Hidden=true`). Build CHECK 2 now checks the autostart entry instead of gamescope.
+
+**Decisions**
+- Login mode: **KDE + autostart, not a gamescope session.** Gamescope only shows windows tagged `STEAM_GAME`, one at a time, which breaks Dev and Stream mode (Godot editor, Claude Code, OBS, Discord). A play-only gamescope session could come later.
+
+**Next**
+- After the rebuild: `sudo bootc upgrade`, reboot, log in: the shell should open by itself. Try Config > BOOT > OFF, log out and in: it shouldn't.
+- Then: what's left is polish (Projects "+ NEW PROJECT", Config sections other than Appearance/Boot, perf overlay).
+
 ## 2026-12-09 (late): Phase 2 loose ends + Phase 3 step 1
 
 **Done**

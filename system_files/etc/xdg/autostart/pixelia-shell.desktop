@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=PixeliaOS
+Comment=Open the PixeliaOS shell fullscreen after logging in (switch off in PixeliaOS Config > Boot)
+Exec=pixelia-shell
+Icon=pixelia-shell
+Terminal=false
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

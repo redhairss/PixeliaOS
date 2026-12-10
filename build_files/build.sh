@@ -107,11 +107,13 @@ for bin in /usr/bin/google-chrome-stable /usr/bin/opera-gx; do
     fi
 done
 
-# Check 2: the Gaming Mode session launcher (needed for Phase 3). Warning only for now.
-if [ -x /usr/bin/gamescope-session-plus ]; then
-    echo "CHECK 2 PASS: gamescope-session-plus is in this image" | tee -a "${REPORT}"
+# Check 2: the shell opens at login (KDE autostart; Kyle chose this over a gamescope
+# session on 2026-12-10, so gamescope-session-plus isn't needed).
+if [ -f /etc/xdg/autostart/pixelia-shell.desktop ] && [ -x /usr/bin/pixelia-shell ]; then
+    echo "CHECK 2 PASS: PixeliaOS opens at login (autostart entry + pixelia-shell)" | tee -a "${REPORT}"
 else
-    echo "::warning::CHECK 2: gamescope-session-plus is missing; Phase 3 must add it or switch to bazzite-deck-nvidia" | tee -a "${REPORT}"
+    echo "::error::CHECK 2 FAIL: the PixeliaOS autostart entry or pixelia-shell is missing" | tee -a "${REPORT}"
+    exit 1
 fi
 
 # Check 3: the shell must be packed, or the build fails.

@@ -182,6 +182,49 @@ theme_type_variation = &"SystemLabel"
 theme_override_font_sizes/font_size = 29
 text = "COMING LATER"
 
+[node name="Boot" type="VBoxContainer" parent="Layout/Margin/Main/Right/Pad/Col"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 19
+
+[node name="Caption" type="Label" parent="Layout/Margin/Main/Right/Pad/Col/Boot"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+theme_override_font_sizes/font_size = 29
+text = "OPEN PIXELIAOS WHEN I LOG IN"
+
+[node name="Pair" type="HBoxContainer" parent="Layout/Margin/Main/Right/Pad/Col/Boot"]
+layout_mode = 2
+theme_override_constants/separation = 11
+
+[node name="BootOn" type="Button" parent="Layout/Margin/Main/Right/Pad/Col/Boot/Pair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 59)
+layout_mode = 2
+theme_type_variation = &"QuickToggle"
+theme_override_font_sizes/font_size = 23
+toggle_mode = true
+text = "ON"
+
+[node name="BootOff" type="Button" parent="Layout/Margin/Main/Right/Pad/Col/Boot/Pair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 59)
+layout_mode = 2
+theme_type_variation = &"QuickToggle"
+theme_override_font_sizes/font_size = 23
+toggle_mode = true
+text = "OFF"
+
+[node name="Note" type="Label" parent="Layout/Margin/Main/Right/Pad/Col/Boot"]
+custom_minimum_size = Vector2(900, 0)
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+theme_override_colors/font_color = Color(0.6627451, 0.6392157, 0.81960785, 1)
+theme_override_font_sizes/font_size = 27
+text = "ON: PIXELIAOS OPENS FULLSCREEN RIGHT AFTER YOU LOG IN. RETURN TO DESKTOP CLOSES IT; OPEN IT AGAIN FROM THE APP MENU (PIXELIAOS)."
+autowrap_mode = 3
+
 [node name="Spacer" type="Control" parent="Layout/Margin/Main/Right/Pad/Col"]
 layout_mode = 2
 size_flags_vertical = 3

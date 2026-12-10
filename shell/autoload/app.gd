@@ -233,6 +233,35 @@ func save_settings() -> void:
 		push_warning("App: could not save settings to %s (%s)" % [settings_path, error_string(err)])
 
 
+## KDE's per-user autostart override for the image's
+## /etc/xdg/autostart/pixelia-shell.desktop. Hidden=true there means "off"
+## (the same file KDE's Autostart settings page writes).
+func _autostart_override() -> String:
+	return OS.get_environment("HOME").path_join(".config/autostart/pixelia-shell.desktop")
+
+
+## Does PixeliaOS open when Kyle logs in? (On unless switched off.)
+func login_autostart() -> bool:
+	var text: String = FileAccess.get_file_as_string(_autostart_override())
+	return not text.contains("Hidden=true")
+
+
+## Switch opening at login on or off. Returns false if it couldn't.
+func set_login_autostart(on: bool) -> bool:
+	var path: String = _autostart_override()
+	if on:
+		if FileAccess.file_exists(path):
+			return DirAccess.remove_absolute(path) == OK
+		return true
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string("[Desktop Entry]\nType=Application\nName=PixeliaOS\nExec=pixelia-shell\nHidden=true\n")
+	f.close()
+	return true
+
+
 func set_favorite(id: String, on: bool) -> void:
 	if on:
 		favorites[id] = true
