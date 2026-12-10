@@ -174,6 +174,9 @@ var _cover_cache: Dictionary[String, Texture2D] = {}
 ## Library game ids marked ★ favorite (saved). Change with set_favorite().
 var favorites: Dictionary[String, bool] = {}
 
+## A newer PixeliaOS image is waiting (check_for_update found it).
+var update_available: bool = false
+
 ## When the shell last started each non-Steam game: id -> unix time (saved).
 ## Steam keeps its own times (pixelia-steam-list).
 var launched: Dictionary[String, int] = {}
@@ -562,6 +565,16 @@ func _note_launch(args: Array) -> void:
 			g["last_played"] = launched[g["id"]]
 			save_settings()
 			return
+
+
+## Ask once whether a newer PixeliaOS image is out (Main calls it a little
+## after startup). Quiet when there's none or the check fails.
+func check_for_update() -> void:
+	HostSys.run(["update-check"], func(result: Dictionary) -> void:
+		var data: Variant = JSON.parse_string(result["output"]) if result["code"] == 0 else null
+		if data is Dictionary and data.get("available", false):
+			update_available = true
+			notify("A NEW PIXELIAOS VERSION IS READY · CONFIG > INSTALL UPDATE", false))
 
 
 func notify(text: String, warning: bool = true) -> void:

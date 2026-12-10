@@ -48,6 +48,8 @@ func _ready() -> void:
 	%BootOn.pressed.connect(_set_login_autostart.bind(true))
 	%BootOff.pressed.connect(_set_login_autostart.bind(false))
 	%CheckUpdate.pressed.connect(_check_update)
+	if App.update_available:
+		_show_update_ready()
 	# Rollback and update open a terminal window that explains and asks.
 	%Rollback.pressed.connect(HostSys.run.bind(["rollback"]))
 	# The shell is a fullscreen window on KDE, so closing it is returning to the desktop.
@@ -273,6 +275,11 @@ func _show_version() -> void:
 
 ## CHECK FOR UPDATE asks rpm-ostree (can take a few seconds); when an update
 ## is waiting the button becomes INSTALL UPDATE, which runs it in a terminal.
+func _show_update_ready() -> void:
+	%CheckUpdate.text = "INSTALL UPDATE"
+	%CheckUpdate.set_meta(&"update_available", true)
+
+
 func _check_update() -> void:
 	var button: Button = %CheckUpdate
 	if button.has_meta(&"update_available"):
@@ -289,8 +296,8 @@ func _check_update() -> void:
 			button.text = "CHECK FOR UPDATE"
 			App.notify("COULD NOT CHECK FOR UPDATES")
 		elif data["available"]:
-			button.text = "INSTALL UPDATE"
-			button.set_meta(&"update_available", true)
+			App.update_available = true
+			_show_update_ready()
 			App.notify("AN UPDATE IS AVAILABLE", false)
 		else:
 			button.text = "CHECK FOR UPDATE"

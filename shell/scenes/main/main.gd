@@ -12,6 +12,10 @@ const NO_QUICK_MENU: Array[StringName] = [&"boot", &"title"]
 var _current: Node = null
 
 
+## Seconds after startup to look for a newer PixeliaOS version.
+const UPDATE_CHECK_DELAY: float = 20.0
+
+
 func _ready() -> void:
 	# The taskbar shows this. (Godot adds " (DEBUG)" to the project name, and
 	# the image runs the shell with the standard Godot program, a debug build.)
@@ -19,6 +23,8 @@ func _ready() -> void:
 	_quick_menu.screen_host = _screen_host
 	App.screen_changed.connect(_on_screen_changed)
 	App.go_to(App.FIRST_SCREEN)
+	# After the boot intro, with the network up by then.
+	get_tree().create_timer(UPDATE_CHECK_DELAY).timeout.connect(App.check_for_update)
 
 
 func _unhandled_input(event: InputEvent) -> void:

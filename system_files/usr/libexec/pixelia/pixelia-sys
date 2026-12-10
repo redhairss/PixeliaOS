@@ -166,7 +166,9 @@ print(json.dumps({"image": ref.rsplit("/", 1)[-1], "built": booted.get("timestam
 '
         ;;
     update-check)
-        out=$(rpm-ostree upgrade --check 2>&1 | grep -v '^Note:')
+        # A failed check (no internet) is an error, not "update available".
+        out=$(rpm-ostree upgrade --check 2>&1) || { echo "update check failed: $out" >&2; exit 1; }
+        out=$(grep -v '^Note:' <<< "$out")
         if grep -q "No updates available" <<< "$out"; then available=false; else available=true; fi
         python3 -c 'import json, sys; print(json.dumps({"available": sys.argv[1] == "true", "text": sys.argv[2].strip()}))' "$available" "$out"
         ;;
