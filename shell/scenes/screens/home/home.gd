@@ -35,7 +35,7 @@ func _fill_continue_card() -> void:
 	var path: String = p["folder"]
 	%OpenGodot.pressed.connect(Host.run.bind("pixelia-dev", PackedStringArray(["editor", path])))
 	%ClaudeCode.pressed.connect(Host.run.bind("pixelia-dev", PackedStringArray(["claude", path])))
-	%Playtest.pressed.connect(Host.run.bind("pixelia-dev", PackedStringArray(["playtest", path])))
+	%Playtest.pressed.connect(Host.run.bind("pixelia-dev", PackedStringArray(["playtest", App.playtest_folder(p)])))
 
 
 func _fill_projects() -> void:

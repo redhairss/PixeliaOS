@@ -29,7 +29,8 @@ func _ready() -> void:
 	%OpenGodot.pressed.connect(_open_godot)
 	%ClaudeCode.pressed.connect(_claude_code)
 	%OpenFolder.pressed.connect(_open_folder)
-	%Playtest.pressed.connect(func() -> void: _dev("playtest"))
+	%Playtest.pressed.connect(func() -> void:
+		Host.run("pixelia-dev", PackedStringArray(["playtest", App.playtest_folder(_project())])))
 	%PushItch.pressed.connect(_push_itch)
 	_select(App.selected_project_id)
 	_tiles[App.selected_project_id].grab_focus()

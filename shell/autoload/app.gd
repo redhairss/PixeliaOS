@@ -107,6 +107,8 @@ var projects: Array[Dictionary] = [
 		"repo": "github.com/redhairss/grindfestmmo", "branch": "main",
 		"online": "itch.io + RaGEZONE · server on VPS", "next": "[next milestone]",
 		"itch": "",
+		# Playtest runs the launcher (its own Godot project), which patches and starts the game.
+		"playtest": "~/Projects/Grind Fest MMO/launcher",
 	},
 	{
 		"id": "drift", "name": "The Drift", "genre": "Monster-part crafting",
@@ -178,6 +180,12 @@ func go_to(screen: StringName) -> void:
 		return
 	current_screen = screen
 	screen_changed.emit(screen)
+
+
+## Folder Playtest runs: the project's "playtest" folder if it has one
+## (Grind Fest starts through its launcher), else the project folder.
+func playtest_folder(p: Dictionary) -> String:
+	return p.get("playtest", p["folder"])
 
 
 func get_project(id: String) -> Dictionary:
