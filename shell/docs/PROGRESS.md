@@ -2,18 +2,26 @@
 
 Newest first. Update with the **checkpoint** / **wrap up** keywords (see CLAUDE.md).
 
-## 2026-12-10: Phase 3 step 2, open at login
+## 2026-12-10: Phase 3 done + polish
 
 **Done**
 - Step 1 tested from the image by Kyle: PixeliaOS app shortcut works.
-- Step 2: `/etc/xdg/autostart/pixelia-shell.desktop` opens the shell fullscreen after KDE login. Config > BOOT has an ON/OFF switch (KDE's per-user override, `Hidden=true`). Build CHECK 2 now checks the autostart entry instead of gamescope.
+- Phase 3 step 2: `/etc/xdg/autostart/pixelia-shell.desktop` opens the shell fullscreen after KDE login; Config > BOOT ON/OFF (KDE's per-user `Hidden=true` override). Build CHECK 2 checks the autostart entry.
+- **+ NEW PROJECT** (Home + Projects): name + kind (2D pixel / 2D-3D) → `pixelia-dev new` makes `~/Projects/<name>` (project.godot, .gitignore, git + first commit), saved as a custom project, opens in Godot. Home's + ADD GAME opens Library's add list.
+- **Config sections**: Display (brightness, screens), Audio (volume, mute, output + mic pickers), Network (Wi-Fi/Bluetooth, connection, IP), Controller (pads, battery, button tester), System (hardware, rerun setup). KDE settings buttons on each. Shared `SysMeter` with the Quick menu.
+- **PERF OVERLAY** switch: MangoHud in games from the next login (Right Shift+F12 hides it).
+- **Push to itch** asks for the itch page once and saves it. butler installed (`~/.local/share/butler`, official build, checksum checked) and Kyle signed in; `pixelia-setup` step 7 does this on a fresh install.
 
 **Decisions**
-- Login mode: **KDE + autostart, not a gamescope session.** Gamescope only shows windows tagged `STEAM_GAME`, one at a time, which breaks Dev and Stream mode (Godot editor, Claude Code, OBS, Discord). A play-only gamescope session could come later.
+- Login mode: **KDE + autostart, not a gamescope session.** Gamescope only shows windows tagged `STEAM_GAME`, one at a time, which breaks Dev and Stream mode. A play-only gamescope session could come later.
+- No GitHub repo is created for new projects (public-facing; do it from Claude Code in the project).
+
+**Open**
+- Most of today's work is pushed with `[skip ci]` (so builds weren't cancelled): needs one image build + `sudo bootc upgrade` + reboot.
+- Perf overlay covers native Steam games only; Flatpak games would need the MangoHud Vulkan layer extension.
 
 **Next**
-- After the rebuild: `sudo bootc upgrade`, reboot, log in: the shell should open by itself. Try Config > BOOT > OFF, log out and in: it shouldn't.
-- Then: what's left is polish (Projects "+ NEW PROJECT", Config sections other than Appearance/Boot, perf overlay).
+- After the upgrade: log in (shell opens by itself), try Config > BOOT OFF, + NEW PROJECT, each Config section, PERF OVERLAY after a re-login, Push to itch on a project with an `export/` folder.
 
 ## 2026-12-09 (late): Phase 2 loose ends + Phase 3 step 1
 
