@@ -19,7 +19,8 @@ Newest first. Update with the **checkpoint** / **wrap up** keywords (see CLAUDE.
 - No GitHub repo is created for new projects (public-facing; do it from Claude Code in the project).
 
 **Open**
-- Build run 48488258432 (started 06:33 UTC) has everything above. Kyle: `sudo bootc upgrade` + reboot once it's green (check with `gh run list --limit 1`).
+- Sound added and installed (Kyle: "it works"): boot chime, button blips, calm menu music loop that pauses when another window is in front or while live; MUSIC switch in the Quick menu, MENU MUSIC + BUTTON SOUNDS in Config > Audio. Sounds come from `shell/tools/make_sounds.py` (run it again after tweaking).
+- Still to try on the installed build: + NEW PROJECT, EDIT INFO, favorites, Config sections, PERF OVERLAY, Push to itch.
 - Perf overlay covers native Steam games only; Flatpak games would need the MangoHud Vulkan layer extension.
 
 **Next**
