@@ -1,0 +1,32 @@
+#!/bin/bash
+# pixelia-stats: one line of JSON with CPU, GPU and RAM use in percent, for
+# the shell's hint bar:  {"cpu": 12, "gpu": 7, "ram": 38}
+# A value is null when it can't be read (e.g. no NVIDIA GPU). Takes ~0.3s
+# (CPU use is measured over that time).
+
+set -u
+
+# CPU: busy share of all CPU time between two samples of /proc/stat.
+cpu_sample() { awk '/^cpu /{idle=$5+$6; total=0; for(i=2;i<=NF;i++) total+=$i; print idle, total}' /proc/stat; }
+read -r idle1 total1 < <(cpu_sample)
+sleep 0.3
+read -r idle2 total2 < <(cpu_sample)
+dt=$((total2 - total1))
+cpu=null
+[ "$dt" -gt 0 ] && cpu=$(( (100 * (dt - (idle2 - idle1)) + dt / 2) / dt ))
+
+# RAM: memory in use (MemTotal - MemAvailable).
+ram=$(awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} END{if (t>0) printf "%d", (100*(t-a)+t/2)/t; else print "null"}' /proc/meminfo)
+
+# GPU: NVIDIA utilization; AMD/Intel cards expose gpu_busy_percent instead.
+gpu=null
+if command -v nvidia-smi >/dev/null; then
+    g=$(nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits 2>/dev/null | head -n1 | tr -dc '0-9')
+    [ -n "$g" ] && gpu=$g
+else
+    for f in /sys/class/drm/card*/device/gpu_busy_percent; do
+        [ -r "$f" ] && gpu=$(tr -dc '0-9' < "$f") && break
+    done
+fi
+
+printf '{"cpu": %s, "gpu": %s, "ram": %s}\n' "$cpu" "$gpu" "$ram"

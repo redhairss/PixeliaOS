@@ -9,8 +9,11 @@ extends PanelContainer
 	set(value):
 		hints = value
 		_build()
-## Right-side text. Mock values in Phase 1.
-@export var stats: String = "CPU -- · GPU -- · RAM --":
+const LIVE_STATS: String = "CPU -- · GPU -- · RAM --"
+
+## Right-side text. Left at LIVE_STATS, it shows live numbers from
+## SystemStats; a screen can set its own note instead.
+@export var stats: String = LIVE_STATS:
 	set(value):
 		stats = value
 		if is_node_ready():
@@ -20,6 +23,9 @@ extends PanelContainer
 func _ready() -> void:
 	%Stats.text = stats
 	_build()
+	if not Engine.is_editor_hint() and stats == LIVE_STATS:
+		%Stats.text = SystemStats.text
+		SystemStats.changed.connect(func(text: String) -> void: %Stats.text = text)
 
 
 func _build() -> void:

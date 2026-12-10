@@ -31,9 +31,10 @@ func run(script: String, args: PackedStringArray = []) -> int:
 
 
 ## Run a helper, wait for it and return what it printed ("" on failure).
-## Blocks: use only for quick queries (pixelia-stats, pixelia-steam-list).
-func query(script: String, args: PackedStringArray = []) -> String:
-	var result: Dictionary = execute(script, args)
+## Blocks: use only for quick queries, or call it from a worker thread
+## (SystemStats does for pixelia-stats).
+func query(script: String, args: PackedStringArray = [], quiet: bool = false) -> String:
+	var result: Dictionary = execute(script, args, quiet)
 	if result["code"] != 0:
 		push_warning("Host: %s exited with %d: %s" % [script, result["code"], result["output"]])
 		return ""
@@ -43,9 +44,11 @@ func query(script: String, args: PackedStringArray = []) -> String:
 ## Run a helper, wait for it, and return {"code": exit code, "output": text}.
 ## Output includes stderr. Blocks: only for helpers that return quickly
 ## (pixelia-launch detaches the game and exits at once).
-func execute(script: String, args: PackedStringArray = []) -> Dictionary:
+## `quiet` skips the log line (for helpers polled every few seconds).
+func execute(script: String, args: PackedStringArray = [], quiet: bool = false) -> Dictionary:
 	var cmd: PackedStringArray = _command(script, args)
-	print("Host execute: ", " ".join(cmd))
+	if not quiet:
+		print("Host execute: ", " ".join(cmd))
 	var output: Array = []
 	var code: int = OS.execute(cmd[0], cmd.slice(1), output, true)
 	return {"code": code, "output": "".join(output).strip_edges()}
