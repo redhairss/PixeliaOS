@@ -8,6 +8,21 @@ PixeliaOS itself is a custom Bazzite (Fedora Atomic) image built from the parent
 
 Kyle Zimmer: indie 2D game dev (Godot), streamer as **ADHDGamerzzz**, new to Linux. Explain in plain words, keep steps short, and tell him what to look at when you hand something over ("press F5, use the D-pad, check X").
 
+## Keywords
+
+When Kyle types one of these keywords (alone or at the start of a message), do exactly what it says. They work every session.
+
+| Keyword | Do this |
+| --- | --- |
+| **catch up** | Read `docs/PROGRESS.md`, the last 10 commits (`git log --oneline -10`) and `git status`. Then tell Kyle in a few lines: where we left off, anything unfinished or uncommitted, and the next step. Ask if he wants to continue with it. |
+| **checkpoint** | Update `docs/PROGRESS.md`: today's date, what got done, decisions made, bugs or open questions, and the next steps. Save anything worth knowing long-term to memory. Commit and push (`[skip ci]` if only `shell/` changed). |
+| **wrap up** | Do a **checkpoint**. Make sure nothing is left uncommitted or unpushed. If any change touched the OS image (files outside `shell/`), say whether a rebuild and `sudo bootc upgrade` are needed. End with a short list: what to test next time, and the first thing to do next session. |
+| **remember: …** | Save that to memory so you know it in future sessions. Confirm in one line. |
+| **rule: …** | Add it to this CLAUDE.md as a permanent rule in the right section, then commit and push. Confirm in one line. |
+| **status** | One short report: current phase and step, what works now, what's broken or unfinished. No changes. |
+
+Keep `docs/PROGRESS.md` short: newest session at the top, and older sessions squeezed to a line or two each.
+
 ## Tech rules
 
 - **Godot 4.7.2, standard build, GDScript only.** No C#. Don't use features from newer versions. Godot is the Flatpak `org.godotengine.Godot`, pinned to 4.7.2.
