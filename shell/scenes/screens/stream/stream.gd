@@ -1,7 +1,8 @@
 extends Control
 ## Screen 6: Stream. Go Live with on-air timer, devlog clip, replay, scene
-## picker, clip list and audio mixer, all driven by OBS through the Obs
-## autoload. While OBS is closed it shows placeholders, and Go Live (or any
+## picker, clip list, and a right column that swaps between the audio mixer
+## and Twitch chat (View button / F2, or the AUDIO · CHAT tabs). All driven by
+## OBS through the Obs autoload; chat comes from the Twitch autoload. While OBS is closed it shows placeholders, and Go Live (or any
 ## OBS button) opens OBS.
 
 ## How many scene tiles and mixer channels fit. Past 4 scenes the tiles get
@@ -15,6 +16,10 @@ const PLACEHOLDER_CHANNELS: Array[String] = ["[MIC]", "[DESKTOP AUDIO]", "[MUSIC
 ## Mixer meters show the OBS fader: -60 dB (empty) to 0 dB (full).
 const METER_FLOOR_DB: float = -60.0
 const METER_BLOCKS: int = 14
+const HINTS: PackedStringArray = ["a:SWITCH SCENE", "y:GO LIVE", "x:CLIP", "VIEW:%s", "b:BACK"]
+
+## Which right-column page shows (&"audio" or &"chat"); kept between visits.
+static var _page: StringName = &"audio"
 
 @onready var _go_live: GlyphButton = %GoLive
 @onready var _status: Label = %Status
@@ -44,12 +49,28 @@ func _ready() -> void:
 	App.accent_changed.connect(func(_c: Color) -> void: _refresh())
 	App.live_changed.connect(func(_live: bool) -> void: _refresh())
 	Obs.changed.connect(_refresh)
+	var tabs := ButtonGroup.new()
+	%AudioTab.button_group = tabs
+	%ChatTab.button_group = tabs
+	%AudioTab.pressed.connect(_show_page.bind(&"audio"))
+	%ChatTab.pressed.connect(_show_page.bind(&"chat"))
+	# Going live brings chat up.
+	App.live_changed.connect(func(live: bool) -> void:
+		if live:
+			_show_page(&"chat"))
+	_show_page(_page)
 	_refresh()
 	_go_live.grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"search", false, true):
+	# While typing in chat, Ctrl+F / Y / X must not go live or start a clip.
+	var typing: bool = get_viewport().gui_get_focus_owner() is LineEdit
+	if event.is_action_pressed(&"swap_panel", false, true):
+		_show_page(&"chat" if _page == &"audio" else &"audio")
+	elif typing and (event.is_action(&"search") or event.is_action(&"alt_action")):
+		return
+	elif event.is_action_pressed(&"search", false, true):
 		Obs.toggle_stream()
 	elif event.is_action_pressed(&"alt_action", false, true):
 		Obs.toggle_clip()
@@ -58,6 +79,27 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+## Show the mixer or the chat in the right column. Focus follows if it was
+## in the column.
+func _show_page(page: StringName) -> void:
+	var chat: ChatPanel = %ChatPage
+	var focus: Control = get_viewport().gui_get_focus_owner()
+	var focus_in_column: bool = focus != null and %Right.is_ancestor_of(focus)
+	_page = page
+	%AudioPage.visible = page == &"audio"
+	chat.visible = page == &"chat"
+	%AudioTab.set_pressed_no_signal(page == &"audio")
+	%ChatTab.set_pressed_no_signal(page == &"chat")
+	var hints: PackedStringArray = HINTS.duplicate()
+	hints[3] = hints[3] % ("AUDIO" if page == &"chat" else "CHAT")
+	%HintBar.hints = hints
+	if focus_in_column:
+		if page == &"chat":
+			chat.main_control().grab_focus()
+		else:
+			_go_live.grab_focus()
 
 
 ## Redraw everything that depends on OBS state, live state or the accent.
