@@ -10,6 +10,8 @@ signal live_changed(live: bool)
 signal cursor_size_changed(large: bool)
 ## A short message for the player (Main shows it above the hint bar).
 signal notice(text: String, warning: bool)
+## Music or sound effects switched on/off (see Sound).
+signal sound_changed
 
 # ---- Palette (see CLAUDE.md) --------------------------------------------
 const NIGHT := Color("#0B0A1A")
@@ -88,6 +90,18 @@ var cursor_large: bool = false:
 	set(value):
 		cursor_large = value
 		cursor_size_changed.emit(value)
+		save_settings()
+
+## Menu music and sound effects on/off (saved). Sound follows these.
+var music_on: bool = true:
+	set(value):
+		music_on = value
+		sound_changed.emit()
+		save_settings()
+var sfx_on: bool = true:
+	set(value):
+		sfx_on = value
+		sound_changed.emit()
 		save_settings()
 
 ## Stream state, kept in step with OBS by the Obs autoload.
@@ -217,6 +231,8 @@ func load_settings() -> void:
 	if WALLPAPERS.has(wall):
 		wallpaper = wall
 	cursor_large = cfg.get_value("look", "cursor_large", false)
+	music_on = cfg.get_value("sound", "music", true)
+	sfx_on = cfg.get_value("sound", "effects", true)
 	var custom: Variant = cfg.get_value("projects", "custom", [])
 	if custom is Array:
 		for c: Variant in custom:
@@ -265,6 +281,8 @@ func save_settings() -> void:
 	cfg.set_value("look", "accent", ACCENTS.find_key(accent))
 	cfg.set_value("look", "wallpaper", wallpaper)
 	cfg.set_value("look", "cursor_large", cursor_large)
+	cfg.set_value("sound", "music", music_on)
+	cfg.set_value("sound", "effects", sfx_on)
 	cfg.set_value("projects", "last", last_project_id)
 	cfg.set_value("projects", "custom", custom_projects)
 	cfg.set_value("projects", "info", _project_info)

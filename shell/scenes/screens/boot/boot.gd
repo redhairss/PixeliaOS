@@ -22,6 +22,7 @@ var _done: bool = false
 
 
 func _ready() -> void:
+	Sound.play(&"boot")
 	Cursors.set_loading(true)
 	_bar.value = 0
 	for c: Array in CHECKS:

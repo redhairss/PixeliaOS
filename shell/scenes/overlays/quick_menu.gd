@@ -27,6 +27,7 @@ func _ready() -> void:
 		%Meters.add_child(meter)
 	for t: String in App.toggles:
 		_build_toggle(t)
+	_build_toggle("MUSIC") # the shell's own music (Sound), not a system switch
 	%Screenshot.pressed.connect(_screenshot)
 	%Perf.toggle_mode = true
 	%Perf.toggled.connect(_set_perf)
@@ -106,6 +107,17 @@ func _build_toggle(t: String) -> void:
 		var c: Color = App.NIGHT if on else App.TEXT
 		name_label.add_theme_color_override("font_color", c)
 		state.add_theme_color_override("font_color", c)
+	if t == "MUSIC":
+		b.button_pressed = App.music_on
+		paint.call(App.music_on)
+		b.toggled.connect(func(on: bool) -> void:
+			paint.call(on)
+			App.music_on = on)
+		%Toggles.add_child(b)
+		App.sound_changed.connect(func() -> void:
+			b.set_pressed_no_signal(App.music_on)
+			paint.call(App.music_on))
+		return
 	b.button_pressed = App.toggles[t]
 	paint.call(App.toggles[t])
 	b.toggled.connect(func(on: bool) -> void:

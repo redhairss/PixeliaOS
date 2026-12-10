@@ -1,6 +1,7 @@
 extends ConfigSection
-## Config > AUDIO: volume, mute, which speakers/headset sound comes out of,
-## and which microphone is used (OBS and Discord follow the default).
+## Config > AUDIO: volume, mute, PixeliaOS's own music and sound effects,
+## which speakers/headset sound comes out of, and which microphone is used
+## (OBS and Discord follow the default).
 
 ## The Config screen, for pop-up menus over it.
 var screen: Control
@@ -20,6 +21,16 @@ func _ready() -> void:
 	_mute = on_off_pair(func(on: bool) -> void:
 		HostSys.run(["mute", "on" if on else "off"], func(_r: Dictionary) -> void: HostSys.refresh_status()))
 	add_group("MUTE").add_child(_mute)
+	var music: HBoxContainer = on_off_pair(func(on: bool) -> void: App.music_on = on)
+	var effects: HBoxContainer = on_off_pair(func(on: bool) -> void: App.sfx_on = on)
+	set_pair(music, App.music_on)
+	set_pair(effects, App.sfx_on)
+	App.sound_changed.connect(func() -> void:
+		set_pair(music, App.music_on)
+		set_pair(effects, App.sfx_on))
+	var pixelia: HBoxContainer = row([_labeled("MENU MUSIC", music), _labeled("BUTTON SOUNDS", effects)])
+	pixelia.add_theme_constant_override("separation", 40)
+	add_child(pixelia)
 	_output = info_label()
 	_input = info_label()
 	var out_group := add_group("SOUND COMES OUT OF")
@@ -30,6 +41,14 @@ func _ready() -> void:
 	in_group.add_child(row([_input_button()]))
 	add_child(row([kde_button("KDE SOUND SETTINGS", "sound")]))
 	HostSys.status_changed.connect(_apply_status)
+
+
+## A small caption above a control, for two settings side by side.
+func _labeled(caption: String, control: Control) -> VBoxContainer:
+	var box := add_group(caption)
+	remove_child(box)
+	box.add_child(control)
+	return box
 
 
 func _apply_status() -> void:
