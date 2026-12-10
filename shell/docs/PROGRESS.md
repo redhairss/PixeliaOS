@@ -12,12 +12,14 @@ Newest first. Update with the **checkpoint** / **wrap up** keywords (see CLAUDE.
 - **PERF OVERLAY** switch: MangoHud in games from the next login (Right Shift+F12 hides it).
 - **Push to itch** asks for the itch page once and saves it. butler installed (`~/.local/share/butler`, official build, checksum checked) and Kyle signed in; `pixelia-setup` step 7 does this on a fresh install.
 
+- Later polish: favorites on Home + first in Library; EDIT INFO (next milestone, online page, itch page, pitch; remove + NEW PROJECT ones); Projects list and Library grid scroll; FOLDER NOT FOUND; LAST PLAYED for non-Steam games; update check 20s after startup (failed check no longer says "available"); P1 dot follows the controller; Library rereads Steam each visit; clip lengths on Stream (`pixelia-dev clips`).
+
 **Decisions**
 - Login mode: **KDE + autostart, not a gamescope session.** Gamescope only shows windows tagged `STEAM_GAME`, one at a time, which breaks Dev and Stream mode. A play-only gamescope session could come later.
 - No GitHub repo is created for new projects (public-facing; do it from Claude Code in the project).
 
 **Open**
-- Most of today's work is pushed with `[skip ci]` (so builds weren't cancelled): needs one image build + `sudo bootc upgrade` + reboot.
+- Build run 48488258432 (started 06:33 UTC) has everything above. Kyle: `sudo bootc upgrade` + reboot once it's green (check with `gh run list --limit 1`).
 - Perf overlay covers native Steam games only; Flatpak games would need the MangoHud Vulkan layer extension.
 
 **Next**
