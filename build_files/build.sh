@@ -5,7 +5,7 @@ set -ouex pipefail
 
 ### 1. Copy PixeliaOS files (splash theme, fonts, setup script) into the image
 cp -avf "/ctx/system_files"/. /
-chmod 0755 /usr/bin/pixelia-setup /usr/libexec/pixelia/*
+chmod 0755 /usr/bin/pixelia-setup /usr/bin/pixelia-shell /usr/libexec/pixelia/*
 
 ### 2. Packages
 # gh: sign in to GitHub and download Kyle's projects during pixelia-setup
@@ -62,6 +62,27 @@ dracut --no-hostonly --kver "${KVER}" --reproducible --zstd -v --add ostree \
     -f "/usr/lib/modules/${KVER}/initramfs.img"
 chmod 0600 "/usr/lib/modules/${KVER}/initramfs.img"
 
+### 4b. PixeliaOS shell (Phase 3): the official Godot 4.7.2 program plus the shell
+# packed from shell/ in this repo, so every image build ships the latest shell.
+# Godot is checked against its published SHA-512 (pinned here, not downloaded).
+GODOT_VERSION=4.7.2
+GODOT_ZIP="Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+GODOT_SHA512=9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+SHELL_DIR=/usr/share/pixelia/shell
+mkdir -p "${SHELL_DIR}" /tmp/godot /tmp/godot-home
+curl -fsSL --retry 3 -o "/tmp/godot/${GODOT_ZIP}" \
+    "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/${GODOT_ZIP}"
+echo "${GODOT_SHA512}  /tmp/godot/${GODOT_ZIP}" | sha512sum -c -
+python3 -m zipfile -e "/tmp/godot/${GODOT_ZIP}" /tmp/godot/
+install -m 0755 "/tmp/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" "${SHELL_DIR}/godot"
+# /ctx is read-only and Godot writes its import cache next to the project.
+cp -a /ctx/shell /tmp/shell-src
+rm -rf /tmp/shell-src/.godot /tmp/shell-src/build
+HOME=/tmp/godot-home "${SHELL_DIR}/godot" --headless --path /tmp/shell-src --import
+HOME=/tmp/godot-home "${SHELL_DIR}/godot" --headless --path /tmp/shell-src \
+    --export-pack Linux "${SHELL_DIR}/pixelia-shell.pck"
+gtk-update-icon-cache -f /usr/share/icons/hicolor || true
+
 ### 5. Automatic checks (these replace the virtual machine test)
 REPORT=/usr/share/pixelia/build-report.txt
 mkdir -p /usr/share/pixelia
@@ -91,6 +112,14 @@ if [ -x /usr/bin/gamescope-session-plus ]; then
     echo "CHECK 2 PASS: gamescope-session-plus is in this image" | tee -a "${REPORT}"
 else
     echo "::warning::CHECK 2: gamescope-session-plus is missing; Phase 3 must add it or switch to bazzite-deck-nvidia" | tee -a "${REPORT}"
+fi
+
+# Check 3: the shell must be packed, or the build fails.
+if [ -x "${SHELL_DIR}/godot" ] && [ "$(stat -c %s "${SHELL_DIR}/pixelia-shell.pck")" -gt 1000000 ]; then
+    echo "CHECK 3 PASS: PixeliaOS shell packed ($(du -h "${SHELL_DIR}/pixelia-shell.pck" | cut -f1))" | tee -a "${REPORT}"
+else
+    echo "::error::CHECK 3 FAIL: the PixeliaOS shell is missing or empty" | tee -a "${REPORT}"
+    exit 1
 fi
 
 ### Services

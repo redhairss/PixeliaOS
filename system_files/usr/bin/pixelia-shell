@@ -1,0 +1,43 @@
+#!/bin/bash
+# pixelia-shell: open the PixeliaOS shell fullscreen on top of the desktop
+# (the "PixeliaOS" app menu entry and taskbar pin run this).
+# If it's already open, bring its window to the front instead of starting a
+# second copy.
+
+SHELL_DIR=/usr/share/pixelia/shell
+PACK="$SHELL_DIR/pixelia-shell.pck"
+
+# Ask KWin to unminimize and focus the window of process $1. A KWin script is
+# the reliable way to raise a window on Plasma (Wayland won't let an app
+# steal focus by itself). Does nothing outside KDE (e.g. Gaming Mode).
+raise_window() {
+    command -v qdbus-qt6 >/dev/null || return 0
+    local name="pixelia-raise-$$" script id
+    script="$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/pixelia-raise-XXXXXX.js")" || return 0
+    cat > "$script" <<JS
+for (const w of workspace.windowList()) {
+    if (w.pid === $1 && w.normalWindow) {
+        w.minimized = false;
+        workspace.activeWindow = w;
+    }
+}
+JS
+    id="$(qdbus-qt6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "$script" "$name" 2>/dev/null)"
+    if [[ "$id" =~ ^[0-9]+$ ]]; then
+        qdbus-qt6 org.kde.KWin "/Scripting/Script$id" org.kde.kwin.Script.run >/dev/null 2>&1
+        qdbus-qt6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript "$name" >/dev/null 2>&1
+    fi
+    rm -f "$script"
+}
+
+pid="$(pgrep -u "$UID" -n -f -- "--main-pack $PACK")"
+if [ -n "$pid" ]; then
+    raise_window "$pid"
+    exit 0
+fi
+
+if [ ! -s "$PACK" ]; then
+    echo "pixelia-shell: $PACK is missing (this PixeliaOS build has no shell)" >&2
+    exit 1
+fi
+exec "$SHELL_DIR/godot" --main-pack "$PACK" --fullscreen "$@"

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=PixeliaOS
+GenericName=Game console shell
+Comment=Your games, projects and stream, one button away
+Exec=pixelia-shell
+Icon=pixelia-shell
+Terminal=false
+Categories=Game;
+Keywords=pixelia;console;shell;games;
+StartupWMClass=PixeliaOS Shell
+SingleMainWindow=true

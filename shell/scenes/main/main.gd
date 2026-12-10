@@ -13,6 +13,9 @@ var _current: Node = null
 
 
 func _ready() -> void:
+	# The taskbar shows this. (Godot adds " (DEBUG)" to the project name, and
+	# the image runs the shell with the standard Godot program, a debug build.)
+	get_window().title = "PixeliaOS"
 	_quick_menu.screen_host = _screen_host
 	App.screen_changed.connect(_on_screen_changed)
 	App.go_to(App.FIRST_SCREEN)
