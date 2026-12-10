@@ -17,11 +17,11 @@ func _ready() -> void:
 	_top_bar.tab_chosen.connect(App.go_to)
 	%Heading.text = String(screen).to_upper()
 	%Note.text = "COMING IN %s" % COMING.get(screen, "A LATER STEP")
-	%BackButton.pressed.connect(App.go_to.bind(&"title"))
+	%BackButton.pressed.connect(App.go_to.bind(&"home"))
 	%BackButton.grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
-		App.go_to(&"title")
+		App.go_to(&"home")

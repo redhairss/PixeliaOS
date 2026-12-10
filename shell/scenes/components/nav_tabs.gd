@@ -13,6 +13,10 @@ const TABS: Array[StringName] = [&"home", &"library", &"projects", &"stream", &"
 		active = value
 		_refresh()
 
+## LB/RB switch tabs. A screen that uses LB/RB itself (Library's filters)
+## turns this off.
+@export var shoulders_switch_tabs: bool = true
+
 var _group := ButtonGroup.new()
 
 
@@ -31,7 +35,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree():
+	if not is_visible_in_tree() or not shoulders_switch_tabs:
 		return
 	var step: int = 0
 	if event.is_action_pressed(&"tab_prev", false, true):

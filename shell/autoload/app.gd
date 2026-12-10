@@ -41,8 +41,8 @@ const SCREENS: Dictionary[StringName, String] = {
 	&"boot": "res://scenes/screens/boot/boot.tscn",
 	&"title": "res://scenes/screens/title/title.tscn",
 	&"home": "res://scenes/screens/home/home.tscn",
-	&"library": "res://scenes/screens/placeholder/placeholder.tscn",
-	&"projects": "res://scenes/screens/placeholder/placeholder.tscn",
+	&"library": "res://scenes/screens/library/library.tscn",
+	&"projects": "res://scenes/screens/projects/projects.tscn",
 	&"stream": "res://scenes/screens/placeholder/placeholder.tscn",
 	&"config": "res://scenes/screens/placeholder/placeholder.tscn",
 	&"style_check": "res://scenes/screens/style_check/style_check.tscn", ## F12 while building.
@@ -108,6 +108,10 @@ var library: Array[Dictionary] = [
 	{"id": "s7", "name": "[Steam game]", "cover": "[COVER ART]", "source": "Steam", "kind": "STEAM", "tint": Color("#40261A")},
 	{"id": "s8", "name": "[Steam game]", "cover": "[COVER ART]", "source": "Steam", "kind": "STEAM", "tint": Color("#1F2A1A")},
 ]
+
+## Library game ids marked ★ favorite.
+var favorites: Dictionary[String, bool] = {}
+var selected_game_id: String = "retrodeck"
 
 var stream_scenes: Array[String] = ["[Your scene 1]", "[Your scene 2]", "[Your scene 3]", "[Your scene 4]"]
 

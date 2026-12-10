@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/components/hint_bar.tscn" id="3_hint"]
 [ext_resource type="PackedScene" path="res://scenes/components/tile.tscn" id="4_tile"]
 [ext_resource type="Script" path="res://scenes/components/block_meter.gd" id="5_meter"]
-[ext_resource type="Script" path="res://scenes/components/go_live_button.gd" id="6_live"]
+[ext_resource type="Script" path="res://scenes/components/glyph_button.gd" id="6_live"]
 [ext_resource type="Script" path="res://scenes/components/pixel_glyph.gd" id="7_glyph"]
 
 [node name="StyleCheck" type="Control"]
@@ -243,6 +243,7 @@ text = "SECONDARY"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 69)
 layout_mode = 2
+theme_type_variation = &"GoLiveButton"
 script = ExtResource("6_live")
 
 [node name="Tiles" type="HBoxContainer" parent="Layout/Margin/Columns/CompCol"]

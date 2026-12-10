@@ -24,6 +24,17 @@ extends Button
 	set(value):
 		tile_icon_size = value
 		_refresh()
+## Show as selected (accent border + shadow) even without focus, e.g. the
+## project whose details are shown. Uses the tile style's "pressed" look.
+@export var selected: bool = false:
+	set(value):
+		selected = value
+		_refresh()
+## Show the accent ▶ on the right while selected (Projects list).
+@export var arrow_when_selected: bool = false:
+	set(value):
+		arrow_when_selected = value
+		_refresh()
 ## Small text (game tiles) instead of large (project tiles).
 @export var compact: bool = false:
 	set(value):
@@ -49,3 +60,15 @@ func _refresh() -> void:
 	%Sub.visible = subtitle != ""
 	%Title.theme_type_variation = &"GameTitle" if compact else &"TileTitle"
 	%Sub.theme_type_variation = &"GameSub" if compact else &"TileSub"
+	%Arrow.visible = selected and arrow_when_selected
+	set_selected_look(self, selected)
+
+
+## Give any button its style's "pressed" look (accent border + shadow) while
+## `on`. Used for "selected" items that aren't focused.
+static func set_selected_look(button: Button, on: bool) -> void:
+	for state: StringName in [&"normal", &"hover"]:
+		if on:
+			button.add_theme_stylebox_override(state, button.get_theme_stylebox(&"pressed"))
+		else:
+			button.remove_theme_stylebox_override(state)

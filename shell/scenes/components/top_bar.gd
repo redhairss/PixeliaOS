@@ -14,12 +14,20 @@ const MONTHS: Array[String] = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", 
 		if is_node_ready():
 			%NavTabs.active = value
 
+## LB/RB switch tabs (off on screens that use LB/RB themselves).
+@export var shoulders_switch_tabs: bool = true:
+	set(value):
+		shoulders_switch_tabs = value
+		if is_node_ready():
+			%NavTabs.shoulders_switch_tabs = value
+
 @onready var _date: Label = %Date
 @onready var _clock: Label = %Clock
 
 
 func _ready() -> void:
 	%NavTabs.active = active_tab
+	%NavTabs.shoulders_switch_tabs = shoulders_switch_tabs
 	%NavTabs.tab_chosen.connect(tab_chosen.emit)
 	%ClockTimer.timeout.connect(_update_clock)
 	_update_clock()

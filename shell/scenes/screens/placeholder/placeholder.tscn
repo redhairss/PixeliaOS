@@ -54,7 +54,7 @@ text = "COMING IN STEP 4"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 69)
 layout_mode = 2
-text = "BACK TO TITLE"
+text = "BACK TO HOME"
 
 [node name="HintBar" parent="Layout" instance=ExtResource("3_hint")]
 layout_mode = 2

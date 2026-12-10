@@ -1,8 +1,9 @@
 @tool
-class_name GoLiveButton
+class_name GlyphButton
 extends Button
-## The lantern-orange GO LIVE button. Draws "● LABEL" centered as one group
-## (a Button icon would stick to the left edge on a wide button).
+## A button with a pixel glyph before its label, centered as one group:
+## ● GO LIVE, ▶ PLAY, ★ FAVORITE. (A Button icon would stick to the left
+## edge on a wide button.) Set theme_type_variation for the look.
 
 const GAP: int = 12
 
@@ -26,8 +27,6 @@ var _glyph_color: Color
 
 
 func _ready() -> void:
-	if theme_type_variation == &"":
-		theme_type_variation = &"GoLiveButton"
 	text = ""
 
 

@@ -1,0 +1,218 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/screens/library/library.gd" id="1_lib"]
+[ext_resource type="Texture2D" path="res://assets/art/wallpaper-night-castle.jpg" id="2_wall"]
+[ext_resource type="PackedScene" path="res://scenes/components/top_bar.tscn" id="3_top"]
+[ext_resource type="PackedScene" path="res://scenes/components/hint_bar.tscn" id="4_hint"]
+[ext_resource type="Script" path="res://scenes/components/glyph_button.gd" id="5_gbtn"]
+[ext_resource type="Script" path="res://scenes/components/pixel_glyph.gd" id="6_glyph"]
+[ext_resource type="Texture2D" path="res://assets/cursors/text.png" id="7_caret"]
+
+[node name="Library" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_lib")
+
+[node name="Wallpaper" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -960.0
+offset_top = -1072.0
+offset_right = 960.0
+grow_horizontal = 2
+grow_vertical = 0
+texture = ExtResource("2_wall")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TopBar" parent="Layout" instance=ExtResource("3_top")]
+unique_name_in_owner = true
+layout_mode = 2
+active_tab = &"library"
+
+[node name="Margin" type="MarginContainer" parent="Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 37
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 0
+
+[node name="Main" type="HBoxContainer" parent="Layout/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Left" type="VBoxContainer" parent="Layout/Margin/Main"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 27
+
+[node name="Bar" type="HBoxContainer" parent="Layout/Margin/Main/Left"]
+layout_mode = 2
+theme_override_constants/separation = 13
+
+[node name="Chips" type="HBoxContainer" parent="Layout/Margin/Main/Left/Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 13
+
+[node name="Search" type="LineEdit" parent="Layout/Margin/Main/Left/Bar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(347, 59)
+layout_mode = 2
+theme_type_variation = &"SearchBox"
+placeholder_text = "SEARCH GAMES"
+
+[node name="Caret" type="TextureRect" parent="Layout/Margin/Main/Left/Bar/Search"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 16.0
+offset_top = -8.0
+offset_right = 23.0
+offset_bottom = 8.0
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("7_caret")
+
+[node name="Grid" type="GridContainer" parent="Layout/Margin/Main/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 21
+theme_override_constants/v_separation = 21
+columns = 6
+
+[node name="Panel" type="PanelContainer" parent="Layout/Margin/Main"]
+custom_minimum_size = Vector2(507, 0)
+layout_mode = 2
+theme_type_variation = &"MenuBoxFlush"
+
+[node name="Col" type="VBoxContainer" parent="Layout/Margin/Main/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="SelArt" type="Control" parent="Layout/Margin/Main/Panel/Col"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 343)
+layout_mode = 2
+
+[node name="Line" type="ColorRect" parent="Layout/Margin/Main/Panel/Col"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+color = Color(0.92941177, 0.9137255, 1, 1)
+
+[node name="Body" type="MarginContainer" parent="Layout/Margin/Main/Panel/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 29
+theme_override_constants/margin_top = 27
+theme_override_constants/margin_right = 29
+theme_override_constants/margin_bottom = 27
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Margin/Main/Panel/Col/Body"]
+layout_mode = 2
+theme_override_constants/separation = 19
+
+[node name="Info" type="VBoxContainer" parent="Layout/Margin/Main/Panel/Col/Body/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Tag" type="HBoxContainer" parent="Layout/Margin/Main/Panel/Col/Body/Rows/Info"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Play" type="Control" parent="Layout/Margin/Main/Panel/Col/Body/Rows/Info/Tag"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("6_glyph")
+glyph = &"play"
+pixel_scale = 2
+color = Color(1, 0.6392157, 0.23921569, 1)
+
+[node name="Label" type="Label" parent="Layout/Margin/Main/Panel/Col/Body/Rows/Info/Tag"]
+layout_mode = 2
+theme_type_variation = &"TipLabel"
+theme_override_font_sizes/font_size = 29
+text = "SELECTED"
+
+[node name="SelName" type="Label" parent="Layout/Margin/Main/Panel/Col/Body/Rows/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 43
+text = "RetroDECK"
+text_overrun_behavior = 3
+
+[node name="SelSource" type="Label" parent="Layout/Margin/Main/Panel/Col/Body/Rows/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 23
+text = "Emulators + ES-DE (Flatpak)"
+
+[node name="Stats" type="Label" parent="Layout/Margin/Main/Panel/Col/Body/Rows"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+theme_override_colors/font_color = Color(0.6627451, 0.6392157, 0.81960785, 1)
+theme_override_font_sizes/font_size = 28
+text = "LAST PLAYED [--]
+PLAY TIME [--]"
+
+[node name="Spacer" type="Control" parent="Layout/Margin/Main/Panel/Col/Body/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Play" type="Button" parent="Layout/Margin/Main/Panel/Col/Body/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+script = ExtResource("5_gbtn")
+label = "PLAY"
+glyph = &"play"
+
+[node name="Pair" type="HBoxContainer" parent="Layout/Margin/Main/Panel/Col/Body/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 13
+
+[node name="Favorite" type="Button" parent="Layout/Margin/Main/Panel/Col/Body/Rows/Pair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 23
+script = ExtResource("5_gbtn")
+label = "FAVORITE"
+glyph = &"star"
+
+[node name="Options" type="Button" parent="Layout/Margin/Main/Panel/Col/Body/Rows/Pair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 23
+text = "OPTIONS"
+
+[node name="HintBar" parent="Layout" instance=ExtResource("4_hint")]
+layout_mode = 2
+hints = PackedStringArray("a:PLAY", "b:BACK", "y:SEARCH", "x:FAVORITE", "LB/RB:FILTER")
+stats = "COVER ART FROM STEAM'S LIBRARY CACHE"

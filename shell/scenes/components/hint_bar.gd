@@ -3,7 +3,8 @@ class_name HintBar
 extends PanelContainer
 ## Button hints along the bottom, plus CPU/GPU/RAM on the right.
 
-## Each hint is "glyph:LABEL". Glyphs: a, b, x, y, menu (see PixelGlyph).
+## Each hint is "key:LABEL". A key that names a PixelGlyph (a, b, x, y, menu)
+## is drawn as that glyph; anything else (like "LB/RB") is shown as text.
 @export var hints: PackedStringArray = ["a:SELECT", "b:BACK", "y:SEARCH", "menu:QUICK MENU"]:
 	set(value):
 		hints = value
@@ -31,12 +32,21 @@ func _build() -> void:
 		var parts: PackedStringArray = hint.split(":", true, 1)
 		var pair := HBoxContainer.new()
 		pair.add_theme_constant_override("separation", 10)
-		var glyph := PixelGlyph.new()
-		glyph.glyph = StringName(parts[0])
-		glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var key: Control
+		if PixelGlyph.GLYPHS.has(StringName(parts[0])):
+			var glyph := PixelGlyph.new()
+			glyph.glyph = StringName(parts[0])
+			glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			key = glyph
+		else:
+			var key_label := Label.new()
+			key_label.theme_type_variation = &"HintLabel"
+			key_label.add_theme_color_override("font_color", Color("#EDE9FF"))
+			key_label.text = parts[0]
+			key = key_label
 		var label := Label.new()
 		label.theme_type_variation = &"HintLabel"
 		label.text = parts[1] if parts.size() > 1 else ""
-		pair.add_child(glyph)
+		pair.add_child(key)
 		pair.add_child(label)
 		row.add_child(pair)
