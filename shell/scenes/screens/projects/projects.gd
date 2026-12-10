@@ -9,6 +9,8 @@ const TILE_SCENE: PackedScene = preload("res://scenes/components/tile.tscn")
 
 ## Project id -> its tile.
 var _tiles: Dictionary[String, Tile] = {}
+## Project id -> `pixelia-dev git` result {"branch", "dirty", "remote"}.
+var _git: Dictionary[String, Dictionary] = {}
 
 
 func _ready() -> void:
@@ -34,6 +36,8 @@ func _ready() -> void:
 	%PushItch.pressed.connect(_push_itch)
 	_select(App.selected_project_id)
 	_tiles[App.selected_project_id].grab_focus()
+	for p: Dictionary in App.projects:
+		Host.run_async("pixelia-dev", PackedStringArray(["git", p["folder"]]), _on_git.bind(p["id"]))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -63,10 +67,34 @@ func _select(id: String) -> void:
 	%Pitch.text = p["pitch"]
 	%Folder.text = p["folder"]
 	%Engine.text = p["engine"]
-	%Repo.text = p["repo"]
-	%Branch.text = "%s · [uncommitted changes]" % p["branch"]
+	_show_git()
 	%Online.text = p["online"]
 	%Next.text = p["next"]
+
+
+## Branch and repo from git once pixelia-dev answers; the saved ones until then.
+func _show_git() -> void:
+	var p: Dictionary = _project()
+	var g: Dictionary = _git.get(p["id"], {})
+	if g.is_empty():
+		%Repo.text = p["repo"]
+		%Branch.text = "%s · CHECKING..." % p["branch"]
+	elif g["branch"] == "":
+		%Repo.text = p["repo"]
+		%Branch.text = "NOT A GIT REPO"
+	else:
+		%Repo.text = g["remote"] if g["remote"] != "" else "NO REMOTE SET"
+		%Branch.text = "%s · %s" % [g["branch"], "UNCOMMITTED CHANGES" if g["dirty"] else "ALL COMMITTED"]
+
+
+func _on_git(result: Dictionary, id: String) -> void:
+	var data: Variant = JSON.parse_string(result["output"])
+	if result["code"] != 0 or not data is Dictionary:
+		push_warning("pixelia-dev git %s failed: %s" % [id, result["output"]])
+		data = {"branch": "", "dirty": false, "remote": ""}
+	_git[id] = data
+	if id == App.selected_project_id:
+		_show_git()
 
 
 func _open_godot() -> void:

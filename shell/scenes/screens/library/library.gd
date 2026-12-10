@@ -1,7 +1,8 @@
 extends Control
 ## Screen 4: Library. Filter chips (LB/RB), search (Y), cover grid and the
 ## selected-game panel. Steam games come from pixelia-steam-list; Play runs
-## pixelia-launch.
+## pixelia-launch. + adds a Lutris game or Flatpak app (pixelia-launch list);
+## Options has the selected game's extras (Steam page, verify, remove).
 
 const FILTERS: Array[String] = ["ALL", "STEAM", "RETRODECK", "ADDED"]
 const LOGO: Texture2D = preload("res://assets/art/logo-crystal.png")
@@ -25,7 +26,7 @@ func _ready() -> void:
 	_search.text_submitted.connect(func(_t: String) -> void: _focus_selected())
 	%Play.pressed.connect(_play)
 	_favorite.pressed.connect(_toggle_favorite)
-	%Options.pressed.connect(func() -> void: print("would run: open options for ", App.selected_game_id))
+	%Options.pressed.connect(_options)
 	_rebuild_grid()
 	_show_selected()
 	_focus_selected()
@@ -103,7 +104,7 @@ func _rebuild_grid() -> void:
 	add.custom_minimum_size = Vector2(0, 261)
 	add.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	add.pressed.connect(func() -> void: print("would run: pixelia: add a game or app"))
+	add.pressed.connect(_add_game)
 	_grid.add_child(add)
 	# Keep the selection if it's still shown, else pick the first game.
 	if not _covers.has(App.selected_game_id) and not games.is_empty():
@@ -243,5 +244,65 @@ func _play_time(g: Dictionary) -> String:
 
 func _toggle_favorite() -> void:
 	var id: String = App.selected_game_id
-	App.favorites[id] = not App.favorites.get(id, false)
+	App.set_favorite(id, not App.favorites.get(id, false))
 	_show_selected()
+
+
+## OPTIONS: the selected game's extras in a pop-up menu.
+func _options() -> void:
+	var g: Dictionary = _selected_game()
+	var choices: Array[Dictionary] = []
+	var fav: bool = App.favorites.get(g["id"], false)
+	choices.append({"text": "REMOVE FROM FAVORITES" if fav else "ADD TO FAVORITES", "action": _toggle_favorite})
+	if g["kind"] == "STEAM":
+		var appid: String = str(g["launch"][1])
+		choices.append({"text": "GAME PAGE IN STEAM", "action": App.launch.bind(["steam-details", appid], "Steam")})
+		choices.append({"text": "VERIFY GAME FILES", "action": App.launch.bind(["steam-verify", appid], "Steam")})
+	elif g["kind"] == "ADDED":
+		choices.append({"text": "REMOVE FROM LIBRARY", "action": _remove.bind(g["id"], g["name"]), "warning": true})
+	ChoiceMenu.open_over(self, String(g["name"]).to_upper(), choices)
+
+
+func _remove(id: String, game_name: String) -> void:
+	App.remove_added_game(id)
+	App.notify("REMOVED %s" % game_name.to_upper(), false)
+	_rebuild_grid()
+	_focus_selected()
+
+
+## + : pick a Lutris game or Flatpak app that isn't in the Library yet.
+func _add_game() -> void:
+	App.notify("LOOKING FOR GAMES AND APPS...", false)
+	Host.run_async("pixelia-launch", PackedStringArray(["list"]), _show_addable)
+
+
+func _show_addable(result: Dictionary) -> void:
+	var parsed: Variant = JSON.parse_string(result["output"])
+	if result["code"] != 0 or not parsed is Array:
+		App.notify("COULD NOT LIST GAMES AND APPS")
+		push_warning("pixelia-launch list failed: %s" % result["output"])
+		return
+	var choices: Array[Dictionary] = []
+	for item: Variant in parsed:
+		if not item is Dictionary:
+			continue
+		var args: Array = [item["kind"], item["id"]]
+		if App.has_game(args):
+			continue
+		var source: String = "Added game (Lutris)" if item["kind"] == "lutris" else "Added app (Flatpak)"
+		var label: String = "%s  ·  %s" % [String(item["name"]).to_upper(), "LUTRIS" if item["kind"] == "lutris" else "APP"]
+		choices.append({"text": label, "action": _add.bind(item["name"], args, source)})
+	if choices.is_empty():
+		App.notify("EVERYTHING INSTALLED IS ALREADY IN THE LIBRARY", false)
+		return
+	ChoiceMenu.open_over(self, "ADD A GAME OR APP", choices, "Lutris games and installed apps.")
+
+
+func _add(game_name: String, args: Array, source: String) -> void:
+	App.add_game(game_name, args, source)
+	App.notify("ADDED %s" % game_name.to_upper(), false)
+	if _filter != "ALL" and _filter != "ADDED":
+		_set_filter("ADDED")
+	else:
+		_rebuild_grid()
+		_focus_selected()

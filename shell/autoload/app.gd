@@ -1,6 +1,7 @@
 extends Node
-## App: the one place for shared state. Accent color, current screen and the
-## Phase 1 mock data. Autoloaded as `App`, so any script can use App.accent etc.
+## App: the one place for shared state: accent color, current screen, the
+## projects and games, and the saved settings (~/.config/pixelia/shell.cfg).
+## Autoloaded as `App`, so any script can use App.accent etc.
 
 signal accent_changed(color: Color)
 signal screen_changed(screen: StringName)
@@ -61,12 +62,18 @@ const SCREENS: Dictionary[StringName, String] = {
 }
 const FIRST_SCREEN: StringName = &"boot"
 
+## Settings that last between sessions. A fixed path in the home folder, so
+## the Flatpak editor and the exported shell share one file.
+var settings_path: String = OS.get_environment("HOME").path_join(".config/pixelia/shell.cfg")
+var _loading_settings: bool = false
+
 ## Changing this recolors every screen (the Theme is shared).
 var accent: Color = CRYSTAL:
 	set(value):
 		accent = value
 		_apply_accent()
 		accent_changed.emit(accent)
+		save_settings()
 
 var current_screen: StringName = &""
 
@@ -74,12 +81,14 @@ var wallpaper: String = "night_castle":
 	set(value):
 		wallpaper = value
 		wallpaper_changed.emit(value)
+		save_settings()
 
 ## Cursor size from Config: false = NORMAL (2x), true = LARGE (3x).
 var cursor_large: bool = false:
 	set(value):
 		cursor_large = value
 		cursor_size_changed.emit(value)
+		save_settings()
 
 ## Stream state (mock: no OBS yet).
 var is_live: bool = false:
@@ -89,7 +98,7 @@ var is_live: bool = false:
 		live_changed.emit(value)
 var live_since_msec: int = 0
 
-# ---- Mock data (Phase 1: no system calls) --------------------------------
+# ---- Projects and games ---------------------------------------------------
 var projects: Array[Dictionary] = [
 	{
 		"id": "lantern", "name": "Lanternbearers", "genre": "2.5D action RPG",
@@ -131,12 +140,16 @@ var home_games: Array[Dictionary] = [
 	{"name": "Emulators", "sub": "Retro collection", "launch": ["flatpak", "net.retrodeck.retrodeck"]},
 ]
 
-## Library screen grid. kind is the filter: STEAM, RETRODECK or ADDED.
-## "launch" = pixelia-launch arguments. Steam games are added by load_steam_games().
-var library: Array[Dictionary] = [
-	{"id": "retrodeck", "name": "RetroDECK", "cover": "RETRO", "source": "Emulators + ES-DE (Flatpak)", "kind": "RETRODECK", "tint": Color("#2B1F55"), "launch": ["flatpak", "net.retrodeck.retrodeck"]},
-	{"id": "runelite", "name": "RuneLite (OSRS)", "cover": "RUNELITE", "source": "Added app (Flatpak)", "kind": "ADDED", "tint": Color("#1F3A2E"), "launch": ["flatpak", "net.runelite.RuneLite"]},
-]
+## Library screen grid, rebuilt by _rebuild_library(): RetroDECK, then the
+## games Kyle added, then Steam. kind is the filter: STEAM, RETRODECK or ADDED.
+## "launch" = pixelia-launch arguments.
+var library: Array[Dictionary] = []
+const RETRODECK: Dictionary = {"id": "retrodeck", "name": "RetroDECK", "cover": "RETRO", "source": "Emulators + ES-DE (Flatpak)", "kind": "RETRODECK", "tint": Color("#2B1F55"), "launch": ["flatpak", "net.retrodeck.retrodeck"]}
+## Games and apps added with + (saved): {"name", "launch", "source"?}. RuneLite to start.
+var added_games: Array[Dictionary] = [{"name": "RuneLite (OSRS)", "launch": ["flatpak", "net.runelite.RuneLite"]}]
+## Tints behind added games' placeholder covers, in turn.
+const ADDED_TINTS: Array[Color] = [Color("#1F3A2E"), Color("#2E1F3A"), Color("#3A2E1F"), Color("#1F2E3A")]
+var _steam_games: Array[Dictionary] = []
 ## Tints behind Steam covers (and their placeholders), in turn.
 const STEAM_TINTS: Array[Color] = [
 	Color("#1A2440"), Color("#3A1F2E"), Color("#1F3340"), Color("#33301A"),
@@ -145,7 +158,7 @@ const STEAM_TINTS: Array[Color] = [
 var steam_loaded: bool = false
 var _cover_cache: Dictionary[String, Texture2D] = {}
 
-## Library game ids marked ★ favorite.
+## Library game ids marked ★ favorite (saved). Change with set_favorite().
 var favorites: Dictionary[String, bool] = {}
 var selected_game_id: String = "retrodeck"
 
@@ -154,7 +167,11 @@ var volume: int = 9
 var brightness: int = 12
 var toggles: Dictionary[String, bool] = {"WI-FI": true, "BLUETOOTH": true, "DND": false}
 
-var last_project_id: String = "lantern"
+## The Home CONTINUE card's project: the last one opened in Godot (saved).
+var last_project_id: String = "lantern":
+	set(value):
+		last_project_id = value
+		save_settings()
 ## Project to show when the Projects screen opens (set by Home's tiles).
 var selected_project_id: String = "lantern"
 
@@ -162,7 +179,107 @@ var stream_handle: String = "ADHDGamerzzz"
 
 
 func _ready() -> void:
+	load_settings()
 	_apply_accent()
+	_rebuild_library()
+
+
+## Read the saved settings. Anything missing or unknown keeps its default.
+func load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(settings_path) != OK:
+		return
+	_loading_settings = true
+	var accent_name: String = cfg.get_value("look", "accent", "CRYSTAL")
+	if ACCENTS.has(accent_name):
+		accent = ACCENTS[accent_name]
+	var wall: String = cfg.get_value("look", "wallpaper", wallpaper)
+	if WALLPAPERS.has(wall):
+		wallpaper = wall
+	cursor_large = cfg.get_value("look", "cursor_large", false)
+	var last: String = cfg.get_value("projects", "last", last_project_id)
+	if not get_project(last).is_empty():
+		last_project_id = last
+		selected_project_id = last
+	favorites.clear()
+	for id: Variant in cfg.get_value("library", "favorites", []):
+		favorites[String(id)] = true
+	var added: Variant = cfg.get_value("library", "added", null)
+	if added is Array:
+		added_games.clear()
+		for g: Variant in added:
+			if g is Dictionary and g.get("name") is String and g.get("launch") is Array:
+				var entry: Dictionary = {"name": g["name"], "launch": g["launch"]}
+				if g.get("source") is String:
+					entry["source"] = g["source"]
+				added_games.append(entry)
+	_loading_settings = false
+
+
+## Write the settings file. Called whenever a saved setting changes.
+func save_settings() -> void:
+	if _loading_settings:
+		return
+	var cfg := ConfigFile.new()
+	cfg.set_value("look", "accent", ACCENTS.find_key(accent))
+	cfg.set_value("look", "wallpaper", wallpaper)
+	cfg.set_value("look", "cursor_large", cursor_large)
+	cfg.set_value("projects", "last", last_project_id)
+	cfg.set_value("library", "favorites", favorites.keys())
+	cfg.set_value("library", "added", added_games)
+	DirAccess.make_dir_recursive_absolute(settings_path.get_base_dir())
+	var err: Error = cfg.save(settings_path)
+	if err != OK:
+		push_warning("App: could not save settings to %s (%s)" % [settings_path, error_string(err)])
+
+
+func set_favorite(id: String, on: bool) -> void:
+	if on:
+		favorites[id] = true
+	else:
+		favorites.erase(id)
+	save_settings()
+
+
+## Add a game or app to the Library (saved). `source` is shown under its name.
+func add_game(game_name: String, launch_args: Array, source: String) -> void:
+	added_games.append({"name": game_name, "launch": launch_args, "source": source})
+	_rebuild_library()
+	selected_game_id = _added_id(launch_args)
+	save_settings()
+
+
+func remove_added_game(id: String) -> void:
+	added_games = added_games.filter(func(g: Dictionary) -> bool: return _added_id(g["launch"]) != id)
+	favorites.erase(id)
+	_rebuild_library()
+	save_settings()
+
+
+## Is this launch command already in the Library (or on the Home row)?
+func has_game(launch_args: Array) -> bool:
+	for g: Dictionary in library:
+		if g["launch"] == launch_args:
+			return true
+	return false
+
+
+func _added_id(launch_args: Array) -> String:
+	return "added_" + "_".join(PackedStringArray(launch_args.map(func(a: Variant) -> String: return str(a))))
+
+
+func _rebuild_library() -> void:
+	library = [RETRODECK.duplicate()]
+	var i: int = 0
+	for g: Dictionary in added_games:
+		var kind: String = g["launch"][0]
+		library.append({
+			"id": _added_id(g["launch"]), "name": g["name"], "cover": String(g["name"]).to_upper(),
+			"source": g.get("source", "Added app (Lutris)" if kind == "lutris" else "Added app (Flatpak)"),
+			"kind": "ADDED", "tint": ADDED_TINTS[i % ADDED_TINTS.size()], "launch": g["launch"],
+		})
+		i += 1
+	library.append_array(_steam_games)
 
 
 ## Ask Main to show a screen by name (a key of SCREENS).
@@ -180,20 +297,22 @@ func load_steam_games(force: bool = false) -> void:
 	if steam_loaded and not force:
 		return
 	steam_loaded = true
-	library = library.filter(func(g: Dictionary) -> bool: return g["kind"] != "STEAM")
+	_steam_games.clear()
 	var parsed: Variant = JSON.parse_string(Host.query("pixelia-steam-list"))
 	if not parsed is Array:
+		_rebuild_library()
 		notify("COULD NOT READ THE STEAM LIBRARY")
 		return
 	var i: int = 0
 	for s: Dictionary in parsed:
-		library.append({
+		_steam_games.append({
 			"id": "steam_" + String(s["appid"]), "name": s["name"], "cover": String(s["name"]).to_upper(),
 			"source": "Steam", "kind": "STEAM", "tint": STEAM_TINTS[i % STEAM_TINTS.size()],
 			"launch": ["steam", s["appid"]], "cover_path": s["cover"],
 			"last_played": int(s["last_played"]), "playtime_min": int(s["playtime_min"]),
 		})
 		i += 1
+	_rebuild_library()
 
 
 ## "DEC 9, 2026" for a unix time, in this PC's time zone.

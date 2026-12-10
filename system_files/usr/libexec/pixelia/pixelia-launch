@@ -5,6 +5,10 @@
 #   pixelia-launch steam-bigpicture     Steam in Big Picture
 #   pixelia-launch flatpak <app-id>     a Flatpak app (RetroDECK, RuneLite, ...)
 #   pixelia-launch lutris <game-slug>   a Lutris game (FFXI/CatsEyeXI, City of Heroes, ...)
+#   pixelia-launch steam-details <appid>  the game's page in the Steam library
+#   pixelia-launch steam-verify <appid>   Steam checks the game's files
+#   pixelia-launch list                 JSON: what can be added to the Library,
+#                                       [{"kind": "lutris"|"flatpak", "id", "name"}]
 #
 # Starts it detached and returns right away. Exit code 2 = not installed
 # with a short message on stderr ("not installed"), which the shell shows
@@ -48,13 +52,54 @@ sys.exit(1)
 PY
 }
 
-[ $# -ge 1 ] || die "usage: pixelia-launch <steam|steam-bigpicture|flatpak|lutris> [id]"
+# Installed Lutris games, then installed Flatpak apps, as JSON (for "+ add game").
+list_addable() {
+    python3 - <<'LIST'
+import json, sqlite3, subprocess
+from pathlib import Path
+out = []
+for data in [Path.home() / ".var/app/net.lutris.Lutris/data/lutris", Path.home() / ".local/share/lutris"]:
+    db = data / "pga.db"
+    if not db.is_file():
+        continue
+    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    for slug, name in con.execute("SELECT slug, name FROM games WHERE installed = 1 ORDER BY name COLLATE NOCASE"):
+        if not any(g["kind"] == "lutris" and g["id"] == slug for g in out):
+            out.append({"kind": "lutris", "id": slug, "name": name or slug})
+apps = []
+try:
+    text = subprocess.run(["flatpak", "list", "--app", "--columns=application,name"],
+                          capture_output=True, text=True, timeout=20).stdout
+    for line in text.splitlines():
+        app_id, _, name = line.partition("\t")
+        if app_id and app_id != "net.lutris.Lutris":
+            apps.append({"kind": "flatpak", "id": app_id, "name": name.strip() or app_id})
+except (OSError, subprocess.SubprocessError):
+    pass
+out += sorted(apps, key=lambda a: a["name"].lower())
+print(json.dumps(out))
+LIST
+}
+
+[ $# -ge 1 ] || die "usage: pixelia-launch <steam|steam-bigpicture|steam-details|steam-verify|flatpak|lutris|list> [id]"
 
 case "$1" in
     steam)
         [ -n "${2:-}" ] || die "steam needs an appid"
         command -v steam >/dev/null || die "Steam is not installed" 2
         detach steam "steam://rungameid/$2"
+        ;;
+    steam-details|steam-verify)
+        [[ "${2:-}" =~ ^[0-9]+$ ]] || die "$1 needs an appid"
+        command -v steam >/dev/null || die "Steam is not installed" 2
+        if [ "$1" = steam-details ]; then
+            detach steam "steam://nav/games/details/$2"
+        else
+            detach steam "steam://validate/$2"
+        fi
+        ;;
+    list)
+        list_addable
         ;;
     steam-bigpicture)
         command -v steam >/dev/null || die "Steam is not installed" 2

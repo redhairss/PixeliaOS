@@ -6,6 +6,8 @@
 #   pixelia-dev claude   <folder>          open Claude Code in a terminal there
 #   pixelia-dev folder   <folder>          open the folder in the file manager
 #   pixelia-dev itch     <folder> <target> butler push <folder>/export <target>
+#   pixelia-dev git      <folder>          JSON: {"branch", "dirty", "remote"}
+#                                          (branch "" = not a git repo)
 #
 # <folder> may start with ~ (it's expanded here). Every program is started
 # detached, so this script returns right away and the shell keeps running.
@@ -19,7 +21,7 @@ die() { echo "pixelia-dev: $*" >&2; exit 1; }
 # Start a program fully detached from the shell (its own session, no output).
 detach() { setsid -f "$@" >/dev/null 2>&1 < /dev/null; }
 
-[ $# -ge 2 ] || die "usage: pixelia-dev <editor|playtest|claude|folder|itch> <folder> [target]"
+[ $# -ge 2 ] || die "usage: pixelia-dev <editor|playtest|claude|folder|itch|git> <folder> [target]"
 action="$1"
 folder="${2/#\~/$HOME}"
 [ -d "$folder" ] || die "no such folder: $folder"
@@ -49,6 +51,27 @@ case "$action" in
                 butler push export '$target'
             fi
             echo; read -rp 'Press Enter to close.'"
+        ;;
+    git)
+        python3 - "$folder" <<'GIT'
+import json, re, subprocess, sys
+def git(*args):
+    r = subprocess.run(["git", "-C", sys.argv[1], *args], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+branch = git("rev-parse", "--abbrev-ref", "HEAD")
+if branch is None:
+    print(json.dumps({"branch": "", "dirty": False, "remote": ""}))
+    sys.exit(0)
+# git@github.com:user/repo.git or https://github.com/user/repo.git -> github.com/user/repo
+remote = git("remote", "get-url", "origin") or ""
+remote = re.sub(r"^[a-z+]+://", "", remote)
+remote = re.sub(r"^[^@/]+@", "", remote)
+if re.match(r"^[^/]+:", remote):
+    remote = remote.replace(":", "/", 1)
+remote = re.sub(r"\.git$", "", remote)
+dirty = bool(git("status", "--porcelain"))
+print(json.dumps({"branch": branch, "dirty": dirty, "remote": remote}))
+GIT
         ;;
     *)
         die "unknown action: $action"

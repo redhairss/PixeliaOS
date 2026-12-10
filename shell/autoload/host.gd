@@ -12,6 +12,7 @@ extends Node
 const INSTALLED_DIR: String = "/usr/libexec/pixelia/"
 
 var sandboxed: bool = FileAccess.file_exists("/.flatpak-info")
+var _tasks: Array[int] = []
 var _repo_dir: String = ProjectSettings.globalize_path("res://").path_join("../system_files/usr/libexec/pixelia/").simplify_path() + "/"
 
 
@@ -52,6 +53,28 @@ func execute(script: String, args: PackedStringArray = [], quiet: bool = false) 
 	var output: Array = []
 	var code: int = OS.execute(cmd[0], cmd.slice(1), output, true)
 	return {"code": code, "output": "".join(output).strip_edges()}
+
+
+## Run a helper on a worker thread. `on_done` gets {"code", "output"} on the
+## main thread; if it belongs to a node that's gone by then, it's skipped.
+func run_async(script: String, args: PackedStringArray, on_done: Callable) -> void:
+	var holder: Dictionary = {"task": -1}
+	holder["task"] = WorkerThreadPool.add_task(func() -> void:
+		var result: Dictionary = execute(script, args, true)
+		_finish_async.call_deferred(holder, result, on_done))
+	_tasks.append(holder["task"])
+
+
+func _finish_async(holder: Dictionary, result: Dictionary, on_done: Callable) -> void:
+	WorkerThreadPool.wait_for_task_completion(holder["task"])
+	_tasks.erase(holder["task"])
+	if on_done.is_valid():
+		on_done.call(result)
+
+
+func _exit_tree() -> void:
+	for task: int in _tasks:
+		WorkerThreadPool.wait_for_task_completion(task)
 
 
 ## Full command line for a helper, wrapped for the sandbox when needed.
