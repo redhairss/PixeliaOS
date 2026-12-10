@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/components/wallpaper.gd" id="wall_script"]
 [ext_resource type="Script" path="res://scenes/screens/projects/projects.gd" id="1_proj"]
-[ext_resource type="Texture2D" path="res://assets/art/wallpaper-night-castle.jpg" id="2_wall"]
 [ext_resource type="PackedScene" path="res://scenes/components/top_bar.tscn" id="3_top"]
 [ext_resource type="PackedScene" path="res://scenes/components/hint_bar.tscn" id="4_hint"]
 [ext_resource type="Script" path="res://scenes/components/pixel_glyph.gd" id="5_glyph"]
@@ -38,7 +38,7 @@ offset_top = -1072.0
 offset_right = 960.0
 grow_horizontal = 2
 grow_vertical = 0
-texture = ExtResource("2_wall")
+script = ExtResource("wall_script")
 
 [node name="Layout" type="VBoxContainer" parent="."]
 layout_mode = 1

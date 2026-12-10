@@ -1,0 +1,233 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/screens/config/config.gd" id="1_cfg"]
+[ext_resource type="Script" path="res://scenes/components/wallpaper.gd" id="2_wall"]
+[ext_resource type="PackedScene" path="res://scenes/components/top_bar.tscn" id="3_top"]
+[ext_resource type="PackedScene" path="res://scenes/components/hint_bar.tscn" id="4_hint"]
+
+[node name="Config" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cfg")
+
+[node name="Wallpaper" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -960.0
+offset_top = -1072.0
+offset_right = 960.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("2_wall")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TopBar" parent="Layout" instance=ExtResource("3_top")]
+unique_name_in_owner = true
+layout_mode = 2
+active_tab = &"config"
+shoulders_switch_tabs = false
+
+[node name="Margin" type="MarginContainer" parent="Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 37
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 0
+
+[node name="Main" type="HBoxContainer" parent="Layout/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Left" type="PanelContainer" parent="Layout/Margin/Main"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_type_variation = &"MenuBoxFlush"
+
+[node name="Pad" type="MarginContainer" parent="Layout/Margin/Main/Left"]
+layout_mode = 2
+theme_override_constants/margin_top = 17
+theme_override_constants/margin_bottom = 17
+
+[node name="Sections" type="VBoxContainer" parent="Layout/Margin/Main/Left/Pad"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Right" type="PanelContainer" parent="Layout/Margin/Main"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MenuBoxFlush"
+
+[node name="Pad" type="MarginContainer" parent="Layout/Margin/Main/Right"]
+layout_mode = 2
+theme_override_constants/margin_left = 43
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 43
+theme_override_constants/margin_bottom = 24
+
+[node name="Col" type="VBoxContainer" parent="Layout/Margin/Main/Right/Pad"]
+layout_mode = 2
+theme_override_constants/separation = 19
+
+[node name="SectionTitle" type="Label" parent="Layout/Margin/Main/Right/Pad/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeading"
+theme_override_font_sizes/font_size = 48
+text = "APPEARANCE"
+
+[node name="Appearance" type="VBoxContainer" parent="Layout/Margin/Main/Right/Pad/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 19
+
+[node name="Accent" type="VBoxContainer" parent="Layout/Margin/Main/Right/Pad/Col/Appearance"]
+layout_mode = 2
+theme_override_constants/separation = 13
+
+[node name="Caption" type="Label" parent="Layout/Margin/Main/Right/Pad/Col/Appearance/Accent"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+theme_override_font_sizes/font_size = 29
+text = "ACCENT COLOR"
+
+[node name="Swatches" type="HBoxContainer" parent="Layout/Margin/Main/Right/Pad/Col/Appearance/Accent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Wall" type="VBoxContainer" parent="Layout/Margin/Main/Right/Pad/Col/Appearance"]
+layout_mode = 2
+theme_override_constants/separation = 13
+
+[node name="Caption" type="Label" parent="Layout/Margin/Main/Right/Pad/Col/Appearance/Wall"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+theme_override_font_sizes/font_size = 29
+text = "WALLPAPER"
+
+[node name="Wallpapers" type="HBoxContainer" parent="Layout/Margin/Main/Right/Pad/Col/Appearance/Wall"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Cursor" type="VBoxContainer" parent="Layout/Margin/Main/Right/Pad/Col/Appearance"]
+layout_mode = 2
+theme_override_constants/separation = 13
+
+[node name="Caption" type="Label" parent="Layout/Margin/Main/Right/Pad/Col/Appearance/Cursor"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+theme_override_font_sizes/font_size = 29
+text = "CURSOR · CRYSTAL SET"
+
+[node name="Cursors" type="HBoxContainer" parent="Layout/Margin/Main/Right/Pad/Col/Appearance/Cursor"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Size" type="VBoxContainer" parent="Layout/Margin/Main/Right/Pad/Col/Appearance/Cursor/Cursors"]
+layout_mode = 2
+theme_override_constants/separation = 13
+
+[node name="Label" type="Label" parent="Layout/Margin/Main/Right/Pad/Col/Appearance/Cursor/Cursors/Size"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+text = "SIZE"
+
+[node name="Pair" type="HBoxContainer" parent="Layout/Margin/Main/Right/Pad/Col/Appearance/Cursor/Cursors/Size"]
+layout_mode = 2
+theme_override_constants/separation = 11
+
+[node name="Normal" type="Button" parent="Layout/Margin/Main/Right/Pad/Col/Appearance/Cursor/Cursors/Size/Pair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 59)
+layout_mode = 2
+theme_type_variation = &"QuickToggle"
+theme_override_font_sizes/font_size = 23
+toggle_mode = true
+text = "NORMAL"
+
+[node name="Large" type="Button" parent="Layout/Margin/Main/Right/Pad/Col/Appearance/Cursor/Cursors/Size/Pair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 59)
+layout_mode = 2
+theme_type_variation = &"QuickToggle"
+theme_override_font_sizes/font_size = 23
+toggle_mode = true
+text = "LARGE"
+
+[node name="Later" type="Label" parent="Layout/Margin/Main/Right/Pad/Col"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+theme_override_font_sizes/font_size = 29
+text = "COMING LATER"
+
+[node name="Spacer" type="Control" parent="Layout/Margin/Main/Right/Pad/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Line" type="ColorRect" parent="Layout/Margin/Main/Right/Pad/Col"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+color = Color(0.2901961, 0.2627451, 0.5019608, 1)
+
+[node name="System" type="HBoxContainer" parent="Layout/Margin/Main/Right/Pad/Col"]
+layout_mode = 2
+theme_override_constants/separation = 19
+
+[node name="Version" type="Label" parent="Layout/Margin/Main/Right/Pad/Col/System"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SystemLabel"
+theme_override_colors/font_color = Color(0.6627451, 0.6392157, 0.81960785, 1)
+theme_override_font_sizes/font_size = 28
+text = "PIXELIAOS v0.1
+ghcr.io/redhairss/pixeliaos:latest"
+
+[node name="CheckUpdate" type="Button" parent="Layout/Margin/Main/Right/Pad/Col/System"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 23
+text = "CHECK FOR UPDATE"
+
+[node name="Rollback" type="Button" parent="Layout/Margin/Main/Right/Pad/Col/System"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 23
+text = "ROLLBACK"
+
+[node name="Desktop" type="Button" parent="Layout/Margin/Main/Right/Pad/Col/System"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 23
+text = "RETURN TO DESKTOP"
+
+[node name="HintBar" parent="Layout" instance=ExtResource("4_hint")]
+layout_mode = 2
+hints = PackedStringArray("a:SELECT", "b:BACK", "LB/RB:SECTION")

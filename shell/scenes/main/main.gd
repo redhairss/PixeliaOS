@@ -1,18 +1,31 @@
 extends Control
 ## Main: the root scene. Holds the current screen and swaps it when
-## App.go_to() is called. Later it will also host the Quick menu overlay.
+## App.go_to() is called. Also hosts the Quick menu overlay.
+
+## Screens where ☰/Start means something else (or nothing).
+const NO_QUICK_MENU: Array[StringName] = [&"boot", &"title"]
 
 @onready var _screen_host: Control = %ScreenHost
+@onready var _quick_menu: QuickMenu = %QuickMenu
 
 var _current: Node = null
 
 
 func _ready() -> void:
+	_quick_menu.screen_host = _screen_host
 	App.screen_changed.connect(_on_screen_changed)
 	App.go_to(App.FIRST_SCREEN)
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"quick_menu") and not App.current_screen in NO_QUICK_MENU:
+		get_viewport().set_input_as_handled()
+		_quick_menu.open()
+
+
 func _on_screen_changed(screen: StringName) -> void:
+	if _quick_menu.visible:
+		_quick_menu.close()
 	var packed: PackedScene = load(App.SCREENS[screen])
 	if _current != null:
 		_current.queue_free()

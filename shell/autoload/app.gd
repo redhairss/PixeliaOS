@@ -4,6 +4,8 @@ extends Node
 
 signal accent_changed(color: Color)
 signal screen_changed(screen: StringName)
+signal wallpaper_changed(id: String)
+signal live_changed(live: bool)
 
 # ---- Palette (see CLAUDE.md) --------------------------------------------
 const NIGHT := Color("#0B0A1A")
@@ -36,6 +38,13 @@ const ACCENT_COLOR_ITEMS: Array[Array] = [
 
 const THEME: Theme = preload("res://theme/pixelia_theme.tres")
 
+## Wallpaper options in Config. Id -> image ("" = plain NIGHT).
+const WALLPAPERS: Dictionary[String, String] = {
+	"night_castle": "res://assets/art/wallpaper-night-castle.jpg",
+	"lantern_cliff": "res://assets/art/title-lantern-cliff.jpg",
+	"plain": "",
+}
+
 ## Screens Main can show. Name -> scene path.
 const SCREENS: Dictionary[StringName, String] = {
 	&"boot": "res://scenes/screens/boot/boot.tscn",
@@ -43,8 +52,8 @@ const SCREENS: Dictionary[StringName, String] = {
 	&"home": "res://scenes/screens/home/home.tscn",
 	&"library": "res://scenes/screens/library/library.tscn",
 	&"projects": "res://scenes/screens/projects/projects.tscn",
-	&"stream": "res://scenes/screens/placeholder/placeholder.tscn",
-	&"config": "res://scenes/screens/placeholder/placeholder.tscn",
+	&"stream": "res://scenes/screens/stream/stream.tscn",
+	&"config": "res://scenes/screens/config/config.tscn",
 	&"style_check": "res://scenes/screens/style_check/style_check.tscn", ## F12 while building.
 }
 const FIRST_SCREEN: StringName = &"boot"
@@ -57,6 +66,23 @@ var accent: Color = CRYSTAL:
 		accent_changed.emit(accent)
 
 var current_screen: StringName = &""
+
+var wallpaper: String = "night_castle":
+	set(value):
+		wallpaper = value
+		wallpaper_changed.emit(value)
+
+## Cursor size from Config: false = NORMAL (2x), true = LARGE (3x). Step 7.
+var cursor_large: bool = false
+
+## Stream state (mock: no OBS yet).
+var is_live: bool = false:
+	set(value):
+		is_live = value
+		live_since_msec = Time.get_ticks_msec() if value else 0
+		live_changed.emit(value)
+var live_since_msec: int = 0
+var active_scene: int = 0
 
 # ---- Mock data (Phase 1: no system calls) --------------------------------
 var projects: Array[Dictionary] = [

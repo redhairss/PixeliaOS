@@ -1,0 +1,256 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/screens/stream/stream.gd" id="1_stream"]
+[ext_resource type="Script" path="res://scenes/components/wallpaper.gd" id="2_wall"]
+[ext_resource type="PackedScene" path="res://scenes/components/top_bar.tscn" id="3_top"]
+[ext_resource type="PackedScene" path="res://scenes/components/hint_bar.tscn" id="4_hint"]
+[ext_resource type="Script" path="res://scenes/components/glyph_button.gd" id="5_gbtn"]
+[ext_resource type="Script" path="res://scenes/components/pixel_glyph.gd" id="6_glyph"]
+
+[node name="Stream" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_stream")
+
+[node name="Wallpaper" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -960.0
+offset_top = -1072.0
+offset_right = 960.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("2_wall")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TopBar" parent="Layout" instance=ExtResource("3_top")]
+unique_name_in_owner = true
+layout_mode = 2
+active_tab = &"stream"
+
+[node name="Margin" type="MarginContainer" parent="Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 37
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 0
+
+[node name="Main" type="HBoxContainer" parent="Layout/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Left" type="PanelContainer" parent="Layout/Margin/Main"]
+custom_minimum_size = Vector2(587, 0)
+layout_mode = 2
+theme_type_variation = &"MenuBoxFlush"
+
+[node name="Pad" type="MarginContainer" parent="Layout/Margin/Main/Left"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="Col" type="VBoxContainer" parent="Layout/Margin/Main/Left/Pad"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Head" type="HBoxContainer" parent="Layout/Margin/Main/Left/Pad/Col"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Layout/Margin/Main/Left/Pad/Col/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SectionHeading"
+text = "GO LIVE"
+
+[node name="StatusBox" type="Control" parent="Layout/Margin/Main/Left/Pad/Col/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("6_glyph")
+glyph = &"square"
+pixel_scale = 2
+
+[node name="Status" type="Label" parent="Layout/Margin/Main/Left/Pad/Col/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+theme_override_font_sizes/font_size = 32
+text = "OFFLINE"
+
+[node name="Who" type="VBoxContainer" parent="Layout/Margin/Main/Left/Pad/Col"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Handle" type="Label" parent="Layout/Margin/Main/Left/Pad/Col/Who"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 40
+text = "ADHDGamerzzz"
+
+[node name="Platform" type="Label" parent="Layout/Margin/Main/Left/Pad/Col/Who"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+theme_override_colors/font_color = Color(0.6627451, 0.6392157, 0.81960785, 1)
+theme_override_font_sizes/font_size = 29
+text = "[PLATFORM] · [STREAM TITLE]"
+
+[node name="TimerBox" type="PanelContainer" parent="Layout/Margin/Main/Left/Pad/Col"]
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+theme_type_variation = &"Well"
+
+[node name="Col" type="VBoxContainer" parent="Layout/Margin/Main/Left/Pad/Col/TimerBox"]
+layout_mode = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="OnAir" type="Label" parent="Layout/Margin/Main/Left/Pad/Col/TimerBox/Col"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+text = "ON AIR FOR"
+horizontal_alignment = 1
+
+[node name="Timer" type="Label" parent="Layout/Margin/Main/Left/Pad/Col/TimerBox/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+theme_override_font_sizes/font_size = 75
+text = "--:--:--"
+horizontal_alignment = 1
+
+[node name="GoLive" type="Button" parent="Layout/Margin/Main/Left/Pad/Col"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 101)
+layout_mode = 2
+theme_type_variation = &"GoLiveButton"
+theme_override_font_sizes/font_size = 37
+script = ExtResource("5_gbtn")
+
+[node name="RecordClip" type="Button" parent="Layout/Margin/Main/Left/Pad/Col"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+script = ExtResource("5_gbtn")
+label = "RECORD DEVLOG CLIP"
+
+[node name="SaveReplay" type="Button" parent="Layout/Margin/Main/Left/Pad/Col"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+text = "SAVE REPLAY (LAST 30S)"
+
+[node name="Spacer" type="Control" parent="Layout/Margin/Main/Left/Pad/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Note" type="Label" parent="Layout/Margin/Main/Left/Pad/Col"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+theme_override_font_sizes/font_size = 27
+text = "OBS · REMOTE CONTROL ON PORT 4455
+PASSWORD SET BY PIXELIA-SETUP"
+autowrap_mode = 3
+
+[node name="Middle" type="VBoxContainer" parent="Layout/Margin/Main"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 19
+
+[node name="ScenesHead" type="Label" parent="Layout/Margin/Main/Middle"]
+layout_mode = 2
+theme_type_variation = &"SectionHeading"
+text = "SCENES"
+
+[node name="Scenes" type="GridContainer" parent="Layout/Margin/Main/Middle"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 19
+theme_override_constants/v_separation = 19
+columns = 2
+
+[node name="ClipsHead" type="Label" parent="Layout/Margin/Main/Middle"]
+layout_mode = 2
+theme_type_variation = &"SectionHeading"
+text = "DEVLOG CLIPS"
+
+[node name="Clips" type="PanelContainer" parent="Layout/Margin/Main/Middle"]
+custom_minimum_size = Vector2(0, 171)
+layout_mode = 2
+theme_type_variation = &"Well"
+
+[node name="Text" type="Label" parent="Layout/Margin/Main/Middle/Clips"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_type_variation = &"SystemLabel"
+theme_override_colors/font_color = Color(0.6627451, 0.6392157, 0.81960785, 1)
+theme_override_font_sizes/font_size = 28
+text = "[CLIP] · [LENGTH] · [DATE]
+[CLIP] · [LENGTH] · [DATE]
+SAVED TO ~/Videos/Devlogs"
+
+[node name="Right" type="PanelContainer" parent="Layout/Margin/Main"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_type_variation = &"MenuBoxFlush"
+
+[node name="Pad" type="MarginContainer" parent="Layout/Margin/Main/Right"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="Col" type="VBoxContainer" parent="Layout/Margin/Main/Right/Pad"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Layout/Margin/Main/Right/Pad/Col"]
+layout_mode = 2
+theme_type_variation = &"SectionHeading"
+text = "AUDIO"
+
+[node name="Mixer" type="VBoxContainer" parent="Layout/Margin/Main/Right/Pad/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Spacer" type="Control" parent="Layout/Margin/Main/Right/Pad/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Note" type="Label" parent="Layout/Margin/Main/Right/Pad/Col"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+theme_override_font_sizes/font_size = 27
+text = "CHANNEL NAMES COME FROM YOUR OBS AUDIO SOURCES"
+autowrap_mode = 3
+
+[node name="HintBar" parent="Layout" instance=ExtResource("4_hint")]
+layout_mode = 2
+hints = PackedStringArray("a:SWITCH SCENE", "y:GO LIVE", "x:CLIP", "b:BACK")
+stats = "CHAT PANEL: LATER"
+
+[node name="Tick" type="Timer" parent="."]
+unique_name_in_owner = true
+autostart = true
