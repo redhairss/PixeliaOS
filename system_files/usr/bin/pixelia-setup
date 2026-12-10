@@ -35,14 +35,14 @@ FLATPAKS=(
 echo "${TEAL}PIXELIA${RESET}OS setup"
 echo "${DIM}This installs your apps, downloads your projects and sets up OBS.${RESET}"
 
-step "1/6  Checking the graphics driver"
+step "1/7  Checking the graphics driver"
 if command -v nvidia-smi >/dev/null && nvidia-smi -L >/dev/null 2>&1; then
     ok "$(nvidia-smi -L | head -n 1)"
 else
     warn "NVIDIA driver not responding. Run 'nvidia-smi' and ask Claude about the output."
 fi
 
-step "2/6  Installing apps (Flatpak)"
+step "2/7  Installing apps (Flatpak)"
 for app in "${FLATPAKS[@]}"; do
     if flatpak info "${app}" >/dev/null 2>&1; then
         ok "${app} already installed"
@@ -68,7 +68,7 @@ if flatpak info org.godotengine.Godot >/dev/null 2>&1; then
     esac
 fi
 
-step "3/6  Signing in to GitHub"
+step "3/7  Signing in to GitHub"
 if gh auth status >/dev/null 2>&1; then
     ok "Already signed in"
 else
@@ -77,7 +77,7 @@ else
     gh auth setup-git >/dev/null 2>&1 || true
 fi
 
-step "4/6  Downloading your projects to ${PROJECTS_DIR}"
+step "4/7  Downloading your projects to ${PROJECTS_DIR}"
 mkdir -p "${PROJECTS_DIR}"
 git lfs install >/dev/null 2>&1 || true
 for repo in "${!PROJECTS[@]}"; do
@@ -91,7 +91,7 @@ for repo in "${!PROJECTS[@]}"; do
     fi
 done
 
-step "5/6  Setting up OBS remote control (for the PixeliaOS Go Live button)"
+step "5/7  Setting up OBS remote control (for the PixeliaOS Go Live button)"
 OBS_WS_DIR="${HOME}/.var/app/com.obsproject.Studio/config/obs-studio/plugin_config/obs-websocket"
 OBS_WS_CONFIG="${OBS_WS_DIR}/config.json"
 PASS_FILE="${HOME}/.config/pixelia/obs-websocket-password"
@@ -115,13 +115,42 @@ JSON
     ok "Enabled on port 4455; password saved to ${PASS_FILE}"
 fi
 
-step "6/6  Installing Claude Code"
+step "6/7  Installing Claude Code"
 if command -v claude >/dev/null || [ -x "${HOME}/.local/bin/claude" ]; then
     ok "Claude Code already installed"
 elif curl -fsSL https://claude.ai/install.sh | bash; then
     ok "Claude Code installed. Open a new terminal and run: claude"
 else
     warn "Claude Code install failed. Try again later: curl -fsSL https://claude.ai/install.sh | bash"
+fi
+
+step "7/7  Installing butler (uploads your games to itch.io)"
+BUTLER_DIR="${HOME}/.local/share/butler"
+BUTLER_BIN="${HOME}/.local/bin/butler"
+if [ -x "${BUTLER_DIR}/butler" ]; then
+    ok "butler already installed"
+else
+    # Official build from itch.io's download server. The zip also holds the
+    # 7-Zip libraries butler needs next to it, so it gets its own folder.
+    tmp="$(mktemp -d)"
+    if curl -fsSL -o "${tmp}/butler.zip" "https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default" \
+        && mkdir -p "${BUTLER_DIR}" && python3 -m zipfile -e "${tmp}/butler.zip" "${BUTLER_DIR}/"; then
+        chmod +x "${BUTLER_DIR}/butler"
+        ok "butler installed in ${BUTLER_DIR}"
+    else
+        warn "butler download failed. Try again later: pixelia-setup"
+    fi
+    rm -rf "${tmp}"
+fi
+if [ -x "${BUTLER_DIR}/butler" ]; then
+    mkdir -p "$(dirname "${BUTLER_BIN}")"
+    ln -sf "${BUTLER_DIR}/butler" "${BUTLER_BIN}"
+    if [ -f "${HOME}/.config/itch/butler_creds" ]; then
+        ok "butler already signed in to itch.io"
+    else
+        echo "  A browser window will open. Sign in to itch.io and allow butler."
+        "${BUTLER_BIN}" login || warn "itch.io sign-in did not finish. Later: butler login"
+    fi
 fi
 
 mkdir -p "${HOME}/.config/pixelia"
