@@ -173,6 +173,10 @@ var _cover_cache: Dictionary[String, Texture2D] = {}
 
 ## Library game ids marked ★ favorite (saved). Change with set_favorite().
 var favorites: Dictionary[String, bool] = {}
+
+## When the shell last started each non-Steam game: id -> unix time (saved).
+## Steam keeps its own times (pixelia-steam-list).
+var launched: Dictionary[String, int] = {}
 var selected_game_id: String = "retrodeck"
 
 ## Quick menu meters (out of 14 blocks) and toggles.
@@ -232,6 +236,12 @@ func load_settings() -> void:
 	favorites.clear()
 	for id: Variant in cfg.get_value("library", "favorites", []):
 		favorites[String(id)] = true
+	launched.clear()
+	var times: Variant = cfg.get_value("library", "launched", {})
+	if times is Dictionary:
+		for id: Variant in times:
+			if times[id] is int:
+				launched[String(id)] = times[id]
 	var added: Variant = cfg.get_value("library", "added", null)
 	if added is Array:
 		added_games.clear()
@@ -257,6 +267,7 @@ func save_settings() -> void:
 	cfg.set_value("projects", "info", _project_info)
 	cfg.set_value("library", "favorites", favorites.keys())
 	cfg.set_value("library", "added", added_games)
+	cfg.set_value("library", "launched", launched)
 	DirAccess.make_dir_recursive_absolute(settings_path.get_base_dir())
 	var err: Error = cfg.save(settings_path)
 	if err != OK:
@@ -484,6 +495,9 @@ func _rebuild_library() -> void:
 			"kind": "ADDED", "tint": ADDED_TINTS[i % ADDED_TINTS.size()], "launch": g["launch"],
 		})
 		i += 1
+	for g: Dictionary in library:
+		if launched.has(g["id"]):
+			g["last_played"] = launched[g["id"]]
 	library.append_array(_steam_games)
 
 
@@ -532,11 +546,22 @@ func launch(args: Array, title: String) -> void:
 	var result: Dictionary = Host.execute("pixelia-launch", PackedStringArray(args))
 	if result["code"] == 0:
 		notify("STARTING %s" % title.to_upper(), false)
+		_note_launch(args)
 	elif result["code"] == 2:
 		notify("%s: %s" % [title.to_upper(), String(result["output"]).trim_prefix("pixelia-launch: ").to_upper()])
 	else:
 		notify("COULD NOT START %s" % title.to_upper())
 		push_warning("launch failed: %s" % result["output"])
+
+
+## Save the start time of a non-Steam Library game (Steam tracks its own).
+func _note_launch(args: Array) -> void:
+	for g: Dictionary in library:
+		if g["kind"] != "STEAM" and g["launch"] == args:
+			launched[g["id"]] = int(Time.get_unix_time_from_system())
+			g["last_played"] = launched[g["id"]]
+			save_settings()
+			return
 
 
 func notify(text: String, warning: bool = true) -> void:
