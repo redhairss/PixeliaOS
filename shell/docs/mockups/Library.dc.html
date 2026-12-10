@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PixeliaOS Library</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C9C3EE}a:hover{color:#FFFFFF}
+button{font-family:inherit;cursor:pointer}
+.px-wall{background:#12102A url(/_blob/8d47933e6c1be325adbb720c04cc9566) center bottom/cover no-repeat;image-rendering:pixelated}
+.px-img{image-rendering:pixelated}
+</style>
+</helmet>
+<div class="px-wall" style="width: 1440px; height: 900px; box-sizing: border-box; color: #EDE9FF; font-family: 'Pixelify Sans', monospace; display: flex; flex-direction: column; position: relative">
+<header style="height: 76px; box-sizing: border-box; padding: 0 36px; display: flex; align-items: center; justify-content: space-between; background: rgba(11,10,26,0.88); border-bottom: 4px solid #EDE9FF">
+<div style="display: flex; align-items: center; gap: 40px">
+<div style="display: flex; align-items: center; gap: 12px">
+<img class="px-img" src="/_blob/c7857d255fe5a8528d940fb78c0575de" alt="PixeliaOS logo" style="width: 36px; height: 40px">
+<span style="font-weight: 700; font-size: 30px; letter-spacing: 0.04em">PIXELIA<span style="color: {{accent}}">OS</span></span>
+</div>
+<nav style="display: flex; gap: 6px; font-size: 20px; font-weight: 600">
+<a href="Home.dc.html" style="padding: 8px 14px; text-decoration: none">HOME</a>
+<a href="Library.dc.html" style="padding: 8px 14px; text-decoration: none; background: {{accent}}; color: #0B0A1A">LIBRARY</a>
+<a href="Projects.dc.html" style="padding: 8px 14px; text-decoration: none">PROJECTS</a>
+<a href="Stream.dc.html" style="padding: 8px 14px; text-decoration: none">STREAM</a>
+<a href="Config.dc.html" style="padding: 8px 14px; text-decoration: none">CONFIG</a>
+</nav>
+</div>
+<div style="display: flex; align-items: center; gap: 20px; font-family: VT323, monospace; font-size: 26px; color: #C9C3EE">
+<span>P1 <span style="color: {{accent}}">●</span></span>
+<span>TUE DEC 1</span>
+<span style="font-size: 34px; color: #EDE9FF">9:24 PM</span>
+</div>
+</header>
+
+<main style="flex-grow: 1; box-sizing: border-box; padding: 28px 36px 0; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px">
+
+<section style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 10px">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+<button onClick="{{f.pick}}" style="height: 44px; padding: 0 16px; border: 4px solid {{f.border}}; background: {{f.bg}}; color: {{f.color}}; font-weight: 700; font-size: 18px">{{f.label}}</button>
+</sc-for>
+<div style="margin-left: auto; height: 44px; width: 260px; box-sizing: border-box; border: 4px solid #4A4380; background: rgba(11,10,26,0.9); display: flex; align-items: center; padding: 0 12px; gap: 10px; font-family: VT323, monospace; font-size: 22px; color: #A9A3D1">
+<img class="px-img" src="/_blob/f979d930d6fcd36ea1699d9640667f20" alt="" aria-hidden="true" style="width: 7px; height: 16px">
+<label for="lib-search" style="position: absolute; left: -9999px">Search games</label>
+<input id="lib-search" placeholder="Ⓨ SEARCH GAMES" style="flex-grow: 1; min-width: 0; border: none; background: transparent; color: #EDE9FF; font-family: VT323, monospace; font-size: 22px; outline: none">
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{games}}" as="g" hint-placeholder-count="12">
+<button onClick="{{g.pick}}" style="padding: 0; border: none; background: transparent; color: #EDE9FF; text-align: left; display: flex; flex-direction: column; gap: 8px">
+<span style="display: flex; width: 100%; height: 196px; box-sizing: border-box; border: 4px solid {{g.border}}; background: {{g.tint}}; box-shadow: {{g.shadow}}; flex-direction: column; align-items: center; justify-content: center; gap: 10px">
+<img class="px-img" src="/_blob/c7857d255fe5a8528d940fb78c0575de" alt="" style="width: 36px; height: 40px; opacity: 0.55">
+<span style="font-family: VT323, monospace; font-size: 20px; color: #C9C3EE">{{g.cover}}</span>
+</span>
+<span style="font-weight: 600; font-size: 17px; line-height: 1.1">{{g.name}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<aside style="height: 632px; box-sizing: border-box; background: rgba(18,16,42,0.92); border: 4px solid #EDE9FF; box-shadow: 6px 6px 0 #05040D; display: flex; flex-direction: column">
+<div style="height: 260px; flex-shrink: 0; background: {{sel.tint}}; border-bottom: 4px solid #EDE9FF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px">
+<img class="px-img" src="/_blob/c7857d255fe5a8528d940fb78c0575de" alt="" style="width: 72px; height: 80px">
+<span style="font-family: VT323, monospace; font-size: 24px; color: #C9C3EE">{{sel.cover}}</span>
+</div>
+<div style="padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
+<div>
+<div style="font-family: VT323, monospace; font-size: 22px; color: #FFA33D">▶ SELECTED</div>
+<div style="font-size: 32px; font-weight: 700; line-height: 1.1; text-shadow: 3px 3px 0 #05040D">{{sel.name}}</div>
+<div style="font-size: 17px; color: #A9A3D1; margin-top: 4px">{{sel.source}}</div>
+</div>
+<div style="font-family: VT323, monospace; font-size: 21px; color: #A9A3D1; line-height: 1.3">LAST PLAYED [--]<br>PLAY TIME [--]</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+<button style="height: 52px; padding: 0 22px; border: 4px solid #05040D; background: {{accent}}; color: #0B0A1A; font-weight: 700; font-size: 20px; box-shadow: 4px 4px 0 #05040D">▶ PLAY</button>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button style="height: 52px; padding: 0 20px; border: 4px solid #EDE9FF; background: transparent; color: #EDE9FF; font-weight: 600; font-size: 20px; font-size: 17px; padding: 0 8px">★ FAVORITE</button>
+<button style="height: 52px; padding: 0 20px; border: 4px solid #EDE9FF; background: transparent; color: #EDE9FF; font-weight: 600; font-size: 20px; font-size: 17px; padding: 0 8px">OPTIONS</button>
+</div>
+</div>
+</div>
+</aside>
+</main>
+<footer style="height: 52px; box-sizing: border-box; padding: 0 36px; display: flex; align-items: center; gap: 28px; font-family: VT323, monospace; font-size: 24px; color: #C9C3EE; background: rgba(11,10,26,0.88); border-top: 4px solid #EDE9FF">
+<span><span style="color: #EDE9FF">Ⓐ</span> PLAY</span>
+<span><span style="color: #EDE9FF">Ⓑ</span> BACK</span>
+<span><span style="color: #EDE9FF">Ⓨ</span> SEARCH</span>
+<span><span style="color: #EDE9FF">Ⓧ</span> FAVORITE</span>
+<span><span style="color: #EDE9FF">LB/RB</span> FILTER</span>
+<span style="margin-left: auto">COVER ART FROM STEAM'S LIBRARY CACHE</span>
+</footer>
+
+<img class="px-img" src="/_blob/5f3cdedaeb15899e44cbd4c100259b7b" alt="" aria-hidden="true" style="position: absolute; left: 440px; top: 262px; width: 32px; height: 32px; pointer-events: none">
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#3DF2D0","options":["#3DF2D0","#FFA33D","#B48CFF","#7CE35A"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { filter: 'ALL', picked: 'retrodeck' }; }
+renderVals() {
+const accent = this.props.accent ?? '#3DF2D0';
+const all = [
+{ id: 'retrodeck', name: 'RetroDECK', cover: 'RETRO', source: 'Emulators + ES-DE (Flatpak)', kind: 'RETRODECK', tint: '#2B1F55' },
+{ id: 'runelite', name: 'RuneLite (OSRS)', cover: 'RUNELITE', source: 'Added app (Flatpak)', kind: 'ADDED', tint: '#1F3A2E' },
+{ id: 's1', name: '[Steam game]', cover: '[COVER ART]', source: 'Steam', kind: 'STEAM', tint: '#1A2440' },
+{ id: 's2', name: '[Steam game]', cover: '[COVER ART]', source: 'Steam', kind: 'STEAM', tint: '#3A1F2E' },
+{ id: 's3', name: '[Steam game]', cover: '[COVER ART]', source: 'Steam', kind: 'STEAM', tint: '#1F3340' },
+{ id: 's4', name: '[Steam game]', cover: '[COVER ART]', source: 'Steam', kind: 'STEAM', tint: '#33301A' },
+{ id: 's5', name: '[Steam game]', cover: '[COVER ART]', source: 'Steam', kind: 'STEAM', tint: '#241A40' },
+{ id: 's6', name: '[Steam game]', cover: '[COVER ART]', source: 'Steam', kind: 'STEAM', tint: '#1A3A38' },
+{ id: 's7', name: '[Steam game]', cover: '[COVER ART]', source: 'Steam', kind: 'STEAM', tint: '#40261A' },
+{ id: 's8', name: '[Steam game]', cover: '[COVER ART]', source: 'Steam', kind: 'STEAM', tint: '#1F2A1A' },
+{ id: 'add', name: '+ Add game', cover: '+', source: 'Any app or shortcut', kind: 'ADDED', tint: 'rgba(11,10,26,0.7)' }
+];
+const filters = ['ALL', 'STEAM', 'RETRODECK', 'ADDED'].map((label) => {
+const on = this.state.filter === label;
+return { label, border: on ? '#05040D' : '#4A4380', bg: on ? accent : 'rgba(11,10,26,0.9)', color: on ? '#0B0A1A' : '#EDE9FF', pick: () => this.setState({ filter: label }) };
+});
+const shown = all.filter((g) => this.state.filter === 'ALL' || g.kind === this.state.filter);
+const games = shown.map((g) => {
+const on = g.id === this.state.picked;
+return { ...g, border: on ? accent : '#4A4380', shadow: on ? '6px 6px 0 #05040D' : 'none', pick: () => this.setState({ picked: g.id }) };
+});
+const sel = all.find((g) => g.id === this.state.picked) || all[0];
+return { accent, filters, games, sel };
+}
+}
+</script>
+</body>
+</html>

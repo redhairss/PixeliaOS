@@ -1,0 +1,11 @@
+# Godot
+.godot/
+*.translation
+export_presets.cfg.bak
+/build/
+/export/
+
+# Editors / OS
+.vscode/
+*.tmp
+.DS_Store

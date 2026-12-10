@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PixeliaOS Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C9C3EE}a:hover{color:#FFFFFF}
+button{font-family:inherit;cursor:pointer}
+.px-wall{background:#12102A url(/_blob/8d47933e6c1be325adbb720c04cc9566) center bottom/cover no-repeat;image-rendering:pixelated}
+.px-hero-art{background:#12102A url(/_blob/b88025a233cae5ef749f1bcb49ec5c0d) -170px -300px/1140px auto no-repeat;image-rendering:pixelated}
+.px-img{image-rendering:pixelated}
+</style>
+</helmet>
+<div class="px-wall" style="width: 1440px; height: 900px; box-sizing: border-box; color: #EDE9FF; font-family: 'Pixelify Sans', monospace; display: flex; flex-direction: column">
+
+<header style="height: 76px; box-sizing: border-box; padding: 0 36px; display: flex; align-items: center; justify-content: space-between; background: rgba(11,10,26,0.88); border-bottom: 4px solid #EDE9FF">
+<div style="display: flex; align-items: center; gap: 40px">
+<div style="display: flex; align-items: center; gap: 12px">
+<img class="px-img" src="/_blob/c7857d255fe5a8528d940fb78c0575de" alt="PixeliaOS logo" style="width: 36px; height: 40px">
+<span style="font-weight: 700; font-size: 30px; letter-spacing: 0.04em">PIXELIA<span style="color: {{accent}}">OS</span></span>
+</div>
+<nav style="display: flex; gap: 6px; font-size: 20px; font-weight: 600">
+<a href="Home.dc.html" style="padding: 8px 14px; text-decoration: none; background: {{accent}}; color: #0B0A1A">HOME</a>
+<a href="Library.dc.html" style="padding: 8px 14px; text-decoration: none">LIBRARY</a>
+<a href="Projects.dc.html" style="padding: 8px 14px; text-decoration: none">PROJECTS</a>
+<a href="Stream.dc.html" style="padding: 8px 14px; text-decoration: none">STREAM</a>
+<a href="Config.dc.html" style="padding: 8px 14px; text-decoration: none">CONFIG</a>
+</nav>
+</div>
+<div style="display: flex; align-items: center; gap: 20px; font-family: VT323, monospace; font-size: 26px; color: #C9C3EE">
+<span>P1 <span style="color: {{accent}}">●</span></span>
+<span>TUE DEC 1</span>
+<span style="font-size: 34px; color: #EDE9FF">9:24 PM</span>
+</div>
+</header>
+
+<main style="flex-grow: 1; box-sizing: border-box; padding: 28px 36px 0; display: flex; flex-direction: column; gap: 22px">
+
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px">
+<section style="height: 256px; box-sizing: border-box; background: rgba(18,16,42,0.92); border: 4px solid #EDE9FF; box-shadow: 6px 6px 0 #05040D; display: flex">
+<div style="flex-grow: 1; padding: 24px 28px; display: flex; flex-direction: column; justify-content: space-between">
+<div>
+<div style="font-family: VT323, monospace; font-size: 24px; color: #FFA33D">▶ CONTINUE</div>
+<h1 style="margin: 4px 0 6px; font-size: 52px; font-weight: 700; line-height: 1; text-shadow: 4px 4px 0 #05040D">Lanternbearers</h1>
+<div style="font-size: 18px; color: #A9A3D1">2.5D action RPG · Godot · ~/Projects/Lanternbearers</div>
+</div>
+<div style="display: flex; gap: 12px">
+<button style="height: 52px; padding: 0 22px; border: 4px solid #05040D; background: {{accent}}; color: #0B0A1A; font-weight: 700; font-size: 20px; box-shadow: 4px 4px 0 #05040D">OPEN IN GODOT</button>
+<button style="height: 52px; padding: 0 20px; border: 4px solid #EDE9FF; background: transparent; color: #EDE9FF; font-weight: 600; font-size: 20px">CLAUDE CODE</button>
+<button style="height: 52px; padding: 0 20px; border: 4px solid #EDE9FF; background: transparent; color: #EDE9FF; font-weight: 600; font-size: 20px">PLAYTEST</button>
+</div>
+</div>
+<div class="px-hero-art" style="width: 300px; flex-shrink: 0; border-left: 4px solid #EDE9FF"></div>
+</section>
+
+<section style="height: 256px; box-sizing: border-box; background: rgba(18,16,42,0.92); border: 4px solid #EDE9FF; box-shadow: 6px 6px 0 #05040D; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<div style="font-size: 24px; font-weight: 700">STREAM</div>
+<div style="font-family: VT323, monospace; font-size: 22px; color: #A9A3D1">■ OFFLINE</div>
+</div>
+<div style="font-size: 24px; font-weight: 600">ADHDGamerzzz</div>
+<div style="font-family: VT323, monospace; font-size: 22px; color: #A9A3D1">SCENE: [PICK SCENE] · MIC ON</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+<button style="height: 52px; border: 4px solid #05040D; background: #FFA33D; color: #0B0A1A; font-weight: 700; font-size: 22px; box-shadow: 4px 4px 0 #05040D">GO LIVE</button>
+<button style="height: 44px; border: 4px solid #EDE9FF; background: transparent; color: #EDE9FF; font-weight: 600; font-size: 18px">RECORD DEVLOG CLIP</button>
+</div>
+</section>
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700; text-shadow: 3px 3px 0 #05040D">PROJECTS</h2>
+<a href="Projects.dc.html" style="font-family: VT323, monospace; font-size: 24px; text-decoration: none">+ NEW PROJECT</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{projects}}" as="p" hint-placeholder-count="3">
+<div style="height: 108px; box-sizing: border-box; background: rgba(18,16,42,0.92); border: 4px solid {{p.border}}; box-shadow: 6px 6px 0 #05040D; padding: 14px 16px; display: flex; align-items: center; gap: 16px">
+<img class="px-img" src="{{p.icon}}" alt="" style="width: 72px; height: 72px; flex-shrink: 0">
+<div><div style="font-weight: 600; font-size: 22px">{{p.name}}</div><div style="font-size: 16px; color: #A9A3D1">{{p.genre}}</div></div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700; text-shadow: 3px 3px 0 #05040D">LIBRARY</h2>
+<a href="Library.dc.html" style="font-family: VT323, monospace; font-size: 24px; text-decoration: none">SEE ALL ▶</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{games}}" as="g" hint-placeholder-count="5">
+<div style="height: 88px; box-sizing: border-box; background: rgba(11,10,26,0.9); border: 4px solid #4A4380; padding: 12px 14px; display: flex; flex-direction: column; justify-content: flex-end"><div style="font-weight: 600; font-size: 19px">{{g.name}}</div><div style="font-size: 15px; color: #A9A3D1">{{g.sub}}</div></div>
+</sc-for>
+<div style="height: 88px; box-sizing: border-box; border: 4px dashed #8C86B8; background: rgba(11,10,26,0.7); display: flex; align-items: center; justify-content: center; color: #C9C3EE; font-weight: 600; font-size: 19px">+ ADD GAME</div>
+</div>
+</section>
+</main>
+
+<footer style="height: 52px; box-sizing: border-box; padding: 0 36px; display: flex; align-items: center; gap: 28px; font-family: VT323, monospace; font-size: 24px; color: #C9C3EE; background: rgba(11,10,26,0.88); border-top: 4px solid #EDE9FF">
+<span><span style="color: #EDE9FF">Ⓐ</span> SELECT</span>
+<span><span style="color: #EDE9FF">Ⓑ</span> BACK</span>
+<span><span style="color: #EDE9FF">Ⓨ</span> SEARCH</span>
+<a href="Quick.dc.html" style="text-decoration: none"><span style="color: #EDE9FF">☰</span> QUICK MENU</a>
+<span style="margin-left: auto">CPU -- · GPU -- · RAM --</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#3DF2D0","options":["#3DF2D0","#FFA33D","#B48CFF","#7CE35A"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const accent = this.props.accent ?? '#3DF2D0';
+const projects = [
+{ name: 'Lanternbearers', genre: '2.5D action RPG', icon: '/_blob/93f07133c40a431b4928924e3ed20f67' },
+{ name: 'Grind Fest MMO', genre: '2D MMO', icon: '/_blob/62689fb737fc2469b00c42488930e6ab' },
+{ name: 'The Drift', genre: 'Monster-part crafting', icon: '/_blob/33cfa2169eccd57f9b532310d7f70179' }
+].map((p, i) => ({ ...p, border: i === 0 ? accent : '#4A4380' }));
+const games = [
+{ name: 'Steam', sub: 'Big Picture' },
+{ name: 'CatsEyeXI', sub: 'FFXI server' },
+{ name: 'OSRS', sub: 'RuneLite' },
+{ name: 'City of Heroes', sub: 'Homecoming' },
+{ name: 'Emulators', sub: 'Retro collection' }
+];
+return { accent, projects, games };
+}
+}
+</script>
+</body>
+</html>

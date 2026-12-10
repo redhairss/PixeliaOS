@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PixeliaOS Config</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C9C3EE}a:hover{color:#FFFFFF}
+button{font-family:inherit;cursor:pointer}
+.px-wall{background:#12102A url(/_blob/8d47933e6c1be325adbb720c04cc9566) center bottom/cover no-repeat;image-rendering:pixelated}
+.px-img{image-rendering:pixelated}
+.px-thumb-wall{background:#12102A url(/_blob/8d47933e6c1be325adbb720c04cc9566) center/cover no-repeat;image-rendering:pixelated}
+.px-thumb-title{background:#12102A url(/_blob/b88025a233cae5ef749f1bcb49ec5c0d) center/cover no-repeat;image-rendering:pixelated}
+</style>
+</helmet>
+<div class="px-wall" style="width: 1440px; height: 900px; box-sizing: border-box; color: #EDE9FF; font-family: 'Pixelify Sans', monospace; display: flex; flex-direction: column; position: relative">
+<header style="height: 76px; box-sizing: border-box; padding: 0 36px; display: flex; align-items: center; justify-content: space-between; background: rgba(11,10,26,0.88); border-bottom: 4px solid #EDE9FF">
+<div style="display: flex; align-items: center; gap: 40px">
+<div style="display: flex; align-items: center; gap: 12px">
+<img class="px-img" src="/_blob/c7857d255fe5a8528d940fb78c0575de" alt="PixeliaOS logo" style="width: 36px; height: 40px">
+<span style="font-weight: 700; font-size: 30px; letter-spacing: 0.04em">PIXELIA<span style="color: {{accent}}">OS</span></span>
+</div>
+<nav style="display: flex; gap: 6px; font-size: 20px; font-weight: 600">
+<a href="Home.dc.html" style="padding: 8px 14px; text-decoration: none">HOME</a>
+<a href="Library.dc.html" style="padding: 8px 14px; text-decoration: none">LIBRARY</a>
+<a href="Projects.dc.html" style="padding: 8px 14px; text-decoration: none">PROJECTS</a>
+<a href="Stream.dc.html" style="padding: 8px 14px; text-decoration: none">STREAM</a>
+<a href="Config.dc.html" style="padding: 8px 14px; text-decoration: none; background: {{accent}}; color: #0B0A1A">CONFIG</a>
+</nav>
+</div>
+<div style="display: flex; align-items: center; gap: 20px; font-family: VT323, monospace; font-size: 26px; color: #C9C3EE">
+<span>P1 <span style="color: {{accent}}">●</span></span>
+<span>TUE DEC 1</span>
+<span style="font-size: 34px; color: #EDE9FF">9:24 PM</span>
+</div>
+</header>
+
+<main style="flex-grow: 1; box-sizing: border-box; padding: 28px 36px 0; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px">
+
+<nav style="height: 744px; box-sizing: border-box; background: rgba(18,16,42,0.92); border: 4px solid #EDE9FF; box-shadow: 6px 6px 0 #05040D; padding: 16px 0; display: flex; flex-direction: column; gap: 4px">
+<a href="#" style="height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 16px; text-decoration: none; background: {{accent}}; color: #0B0A1A; font-weight: 700; font-size: 21px">▶ APPEARANCE</a>
+<a href="#" style="height: 56px; display: flex; align-items: center; padding: 0 16px 0 40px; text-decoration: none; font-weight: 600; font-size: 21px">BOOT</a>
+<a href="#" style="height: 56px; display: flex; align-items: center; padding: 0 16px 0 40px; text-decoration: none; font-weight: 600; font-size: 21px">DISPLAY</a>
+<a href="#" style="height: 56px; display: flex; align-items: center; padding: 0 16px 0 40px; text-decoration: none; font-weight: 600; font-size: 21px">AUDIO</a>
+<a href="#" style="height: 56px; display: flex; align-items: center; padding: 0 16px 0 40px; text-decoration: none; font-weight: 600; font-size: 21px">NETWORK</a>
+<a href="#" style="height: 56px; display: flex; align-items: center; padding: 0 16px 0 40px; text-decoration: none; font-weight: 600; font-size: 21px">CONTROLLER</a>
+<a href="#" style="height: 56px; display: flex; align-items: center; padding: 0 16px 0 40px; text-decoration: none; font-weight: 600; font-size: 21px">SYSTEM</a>
+</nav>
+
+<section style="height: 744px; box-sizing: border-box; background: rgba(18,16,42,0.92); border: 4px solid #EDE9FF; box-shadow: 6px 6px 0 #05040D; padding: 24px 32px; display: flex; flex-direction: column; gap: 22px">
+<h1 style="margin: 0; font-size: 36px; font-weight: 700; text-shadow: 3px 3px 0 #05040D">APPEARANCE</h1>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: VT323, monospace; font-size: 22px; color: #8C86B8">ACCENT COLOR</span>
+<div style="display: flex; gap: 18px">
+<sc-for list="{{swatches}}" as="s" hint-placeholder-count="4">
+<button onClick="{{s.pick}}" aria-label="{{s.name}}" style="padding: 0; border: none; background: transparent; color: #EDE9FF; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<span style="width: 64px; height: 64px; box-sizing: border-box; background: {{s.color}}; border: 4px solid {{s.ring}}; box-shadow: {{s.shadow}}"></span>
+<span style="font-family: VT323, monospace; font-size: 20px; color: {{s.labelColor}}">{{s.name}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: VT323, monospace; font-size: 22px; color: #8C86B8">WALLPAPER</span>
+<div style="display: flex; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px"><div class="px-thumb-wall" style="width: 200px; height: 112px; box-sizing: border-box; border: 4px solid {{accent}}; box-shadow: 6px 6px 0 #05040D"></div><span style="font-family: VT323, monospace; font-size: 20px">▶ NIGHT CASTLE</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div class="px-thumb-title" style="width: 200px; height: 112px; box-sizing: border-box; border: 4px solid #4A4380"></div><span style="font-family: VT323, monospace; font-size: 20px; color: #C9C3EE">LANTERN CLIFF</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="width: 200px; height: 112px; box-sizing: border-box; border: 4px solid #4A4380; background: #12102A"></div><span style="font-family: VT323, monospace; font-size: 20px; color: #C9C3EE">PLAIN NIGHT</span></div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: VT323, monospace; font-size: 22px; color: #8C86B8">CURSOR · CRYSTAL SET</span>
+<div style="display: flex; gap: 18px; align-items: flex-start">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<div style="width: 96px; height: 96px; box-sizing: border-box; border: 4px solid #4A4380; background: rgba(11,10,26,0.9); display: flex; align-items: center; justify-content: center"><img class="px-img" src="/_blob/bd69781d90ec8f01c4ed033a30322686" alt="ARROW cursor" style="width: 33px; height: 54px"></div>
+<span style="font-family: VT323, monospace; font-size: 20px; color: #C9C3EE">ARROW</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<div style="width: 96px; height: 96px; box-sizing: border-box; border: 4px solid #4A4380; background: rgba(11,10,26,0.9); display: flex; align-items: center; justify-content: center"><img class="px-img" src="/_blob/5f3cdedaeb15899e44cbd4c100259b7b" alt="LINK cursor" style="width: 48px; height: 48px"></div>
+<span style="font-family: VT323, monospace; font-size: 20px; color: #C9C3EE">LINK</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<div style="width: 96px; height: 96px; box-sizing: border-box; border: 4px solid #4A4380; background: rgba(11,10,26,0.9); display: flex; align-items: center; justify-content: center"><img class="px-img" src="/_blob/f979d930d6fcd36ea1699d9640667f20" alt="TEXT cursor" style="width: 21px; height: 48px"></div>
+<span style="font-family: VT323, monospace; font-size: 20px; color: #C9C3EE">TEXT</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<div style="width: 96px; height: 96px; box-sizing: border-box; border: 4px solid #4A4380; background: rgba(11,10,26,0.9); display: flex; align-items: center; justify-content: center"><img class="px-img" src="/_blob/11ad17f36d5b653a7aefaf9168f469a8" alt="LOADING cursor" style="width: 39px; height: 39px"></div>
+<span style="font-family: VT323, monospace; font-size: 20px; color: #C9C3EE">LOADING</span>
+</div>
+<div style="margin-left: 12px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: VT323, monospace; font-size: 20px; color: #8C86B8">SIZE</span>
+<div style="display: flex; gap: 8px"><button style="height: 44px; padding: 0 14px; border: 4px solid #05040D; background: {{accent}}; color: #0B0A1A; font-weight: 700; font-size: 17px">NORMAL</button><button style="height: 44px; padding: 0 14px; border: 4px solid #EDE9FF; background: transparent; color: #EDE9FF; font-weight: 600; font-size: 17px">LARGE</button></div>
+</div>
+</div>
+</div>
+
+<div style="margin-top: auto; border-top: 4px solid #4A4380; padding-top: 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+<div style="font-family: VT323, monospace; font-size: 21px; color: #A9A3D1; line-height: 1.25; margin-right: auto">PIXELIAOS v0.1<br>ghcr.io/redhairss/pixeliaos:latest</div>
+<button style="height: 52px; padding: 0 20px; border: 4px solid #EDE9FF; background: transparent; color: #EDE9FF; font-weight: 600; font-size: 20px; font-size: 17px">CHECK FOR UPDATE</button>
+<button style="height: 52px; padding: 0 20px; border: 4px solid #EDE9FF; background: transparent; color: #EDE9FF; font-weight: 600; font-size: 20px; font-size: 17px">ROLLBACK</button>
+<button style="height: 52px; padding: 0 20px; border: 4px solid #EDE9FF; background: transparent; color: #EDE9FF; font-weight: 600; font-size: 20px; font-size: 17px">RETURN TO DESKTOP</button>
+</div>
+</section>
+</main>
+<footer style="height: 52px; box-sizing: border-box; padding: 0 36px; display: flex; align-items: center; gap: 28px; font-family: VT323, monospace; font-size: 24px; color: #C9C3EE; background: rgba(11,10,26,0.88); border-top: 4px solid #EDE9FF">
+<span><span style="color: #EDE9FF">Ⓐ</span> SELECT</span>
+<span><span style="color: #EDE9FF">Ⓑ</span> BACK</span>
+<span><span style="color: #EDE9FF">LB/RB</span> SECTION</span>
+<span style="margin-left: auto">CPU -- · GPU -- · RAM --</span>
+</footer>
+
+<img class="px-img" src="/_blob/5f3cdedaeb15899e44cbd4c100259b7b" alt="" aria-hidden="true" style="position: absolute; left: 560px; top: 260px; width: 32px; height: 32px; pointer-events: none">
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#3DF2D0","options":["#3DF2D0","#FFA33D","#B48CFF","#7CE35A"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { pick: null }; }
+renderVals() {
+const accent = this.state.pick ?? this.props.accent ?? '#3DF2D0';
+const opts = [['CRYSTAL', '#3DF2D0'], ['LANTERN', '#FFA33D'], ['AMETHYST', '#B48CFF'], ['MOSS', '#7CE35A']];
+const swatches = opts.map(([name, color]) => {
+const on = color.toLowerCase() === String(accent).toLowerCase();
+return { name, color, ring: on ? '#EDE9FF' : '#05040D', shadow: on ? '6px 6px 0 #05040D' : 'none', labelColor: on ? '#EDE9FF' : '#8C86B8', pick: () => this.setState({ pick: color }) };
+});
+return { accent, swatches };
+}
+}
+</script>
+</body>
+</html>

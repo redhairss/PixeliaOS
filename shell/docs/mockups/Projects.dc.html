@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PixeliaOS Projects</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C9C3EE}a:hover{color:#FFFFFF}
+button{font-family:inherit;cursor:pointer}
+.px-wall{background:#12102A url(/_blob/8d47933e6c1be325adbb720c04cc9566) center bottom/cover no-repeat;image-rendering:pixelated}
+.px-img{image-rendering:pixelated}
+</style>
+</helmet>
+<div class="px-wall" style="width: 1440px; height: 900px; box-sizing: border-box; color: #EDE9FF; font-family: 'Pixelify Sans', monospace; display: flex; flex-direction: column; position: relative">
+<header style="height: 76px; box-sizing: border-box; padding: 0 36px; display: flex; align-items: center; justify-content: space-between; background: rgba(11,10,26,0.88); border-bottom: 4px solid #EDE9FF">
+<div style="display: flex; align-items: center; gap: 40px">
+<div style="display: flex; align-items: center; gap: 12px">
+<img class="px-img" src="/_blob/c7857d255fe5a8528d940fb78c0575de" alt="PixeliaOS logo" style="width: 36px; height: 40px">
+<span style="font-weight: 700; font-size: 30px; letter-spacing: 0.04em">PIXELIA<span style="color: {{accent}}">OS</span></span>
+</div>
+<nav style="display: flex; gap: 6px; font-size: 20px; font-weight: 600">
+<a href="Home.dc.html" style="padding: 8px 14px; text-decoration: none">HOME</a>
+<a href="Library.dc.html" style="padding: 8px 14px; text-decoration: none">LIBRARY</a>
+<a href="Projects.dc.html" style="padding: 8px 14px; text-decoration: none; background: {{accent}}; color: #0B0A1A">PROJECTS</a>
+<a href="Stream.dc.html" style="padding: 8px 14px; text-decoration: none">STREAM</a>
+<a href="Config.dc.html" style="padding: 8px 14px; text-decoration: none">CONFIG</a>
+</nav>
+</div>
+<div style="display: flex; align-items: center; gap: 20px; font-family: VT323, monospace; font-size: 26px; color: #C9C3EE">
+<span>P1 <span style="color: {{accent}}">●</span></span>
+<span>TUE DEC 1</span>
+<span style="font-size: 34px; color: #EDE9FF">9:24 PM</span>
+</div>
+</header>
+
+<main style="flex-grow: 1; box-sizing: border-box; padding: 28px 36px 0; display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 24px">
+
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700; text-shadow: 3px 3px 0 #05040D">YOUR GAMES</h2>
+<sc-for list="{{projects}}" as="p" hint-placeholder-count="3">
+<button onClick="{{p.pick}}" style="height: 108px; box-sizing: border-box; border: 4px solid {{p.border}}; background: rgba(18,16,42,0.92); box-shadow: 6px 6px 0 #05040D; padding: 14px 16px; display: flex; align-items: center; gap: 16px; color: #EDE9FF; text-align: left">
+<img class="px-img" src="{{p.icon}}" alt="" style="width: 72px; height: 72px; flex-shrink: 0">
+<span style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 700; font-size: 22px">{{p.name}}</span>
+<span style="font-size: 16px; color: #A9A3D1">{{p.genre}}</span>
+</span>
+<span style="margin-left: auto; font-size: 26px; color: {{accent}}">{{p.arrow}}</span>
+</button>
+</sc-for>
+<button style="height: 72px; box-sizing: border-box; border: 4px dashed #8C86B8; background: rgba(11,10,26,0.7); color: #C9C3EE; font-weight: 600; font-size: 19px">+ NEW PROJECT</button>
+</section>
+
+<section style="height: 744px; box-sizing: border-box; background: rgba(18,16,42,0.92); border: 4px solid #EDE9FF; box-shadow: 6px 6px 0 #05040D; display: flex; flex-direction: column">
+<div style="height: 200px; flex-shrink: 0; background: {{sel.tint}}; border-bottom: 4px solid #EDE9FF; display: flex; align-items: center; gap: 28px; padding: 0 32px">
+<img class="px-img" src="{{sel.icon}}" alt="" style="width: 144px; height: 144px; border: 4px solid #05040D; flex-shrink: 0">
+<div>
+<div style="font-family: VT323, monospace; font-size: 22px; color: #FFA33D">▶ PROJECT</div>
+<h1 style="margin: 2px 0 6px; font-size: 54px; font-weight: 700; line-height: 1; text-shadow: 4px 4px 0 #05040D">{{sel.name}}</h1>
+<div style="font-size: 18px; color: #C9C3EE">{{sel.pitch}}</div>
+</div>
+</div>
+<div style="padding: 24px 32px; display: flex; flex-direction: column; gap: 12px; flex-grow: 1">
+<div style="display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; font-family: VT323, monospace; font-size: 22px"><span style="color: #8C86B8">FOLDER</span><span>{{sel.folder}}</span></div>
+<div style="display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; font-family: VT323, monospace; font-size: 22px"><span style="color: #8C86B8">ENGINE</span><span>Godot 4</span></div>
+<div style="display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; font-family: VT323, monospace; font-size: 22px"><span style="color: #8C86B8">REPO</span><span>{{sel.repo}}</span></div>
+<div style="display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; font-family: VT323, monospace; font-size: 22px"><span style="color: #8C86B8">BRANCH</span><span>[branch] · [uncommitted changes]</span></div>
+<div style="display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; font-family: VT323, monospace; font-size: 22px"><span style="color: #8C86B8">ONLINE</span><span>{{sel.online}}</span></div>
+<div style="display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; font-family: VT323, monospace; font-size: 22px"><span style="color: #8C86B8">NEXT</span><span style="color: {{accent}}">{{sel.next}}</span></div>
+<div style="margin-top: auto; display: flex; flex-wrap: wrap; gap: 12px">
+<button style="height: 52px; padding: 0 22px; border: 4px solid #05040D; background: {{accent}}; color: #0B0A1A; font-weight: 700; font-size: 20px; box-shadow: 4px 4px 0 #05040D">OPEN IN GODOT</button>
+<button style="height: 52px; padding: 0 20px; border: 4px solid #EDE9FF; background: transparent; color: #EDE9FF; font-weight: 600; font-size: 20px">CLAUDE CODE</button>
+<button style="height: 52px; padding: 0 20px; border: 4px solid #EDE9FF; background: transparent; color: #EDE9FF; font-weight: 600; font-size: 20px">OPEN FOLDER</button>
+<button style="height: 52px; padding: 0 20px; border: 4px solid #EDE9FF; background: transparent; color: #EDE9FF; font-weight: 600; font-size: 20px">PLAYTEST</button>
+<button style="height: 52px; padding: 0 20px; border: 4px solid #EDE9FF; background: transparent; color: #EDE9FF; font-weight: 600; font-size: 20px">PUSH TO ITCH</button>
+</div>
+</div>
+</section>
+</main>
+<footer style="height: 52px; box-sizing: border-box; padding: 0 36px; display: flex; align-items: center; gap: 28px; font-family: VT323, monospace; font-size: 24px; color: #C9C3EE; background: rgba(11,10,26,0.88); border-top: 4px solid #EDE9FF">
+<span><span style="color: #EDE9FF">Ⓐ</span> OPEN IN GODOT</span>
+<span><span style="color: #EDE9FF">Ⓧ</span> CLAUDE CODE</span>
+<span><span style="color: #EDE9FF">Ⓨ</span> OPEN FOLDER</span>
+<span><span style="color: #EDE9FF">Ⓑ</span> BACK</span>
+<span style="margin-left: auto">PUSH TO ITCH USES BUTLER</span>
+</footer>
+
+<img class="px-img" src="/_blob/bd69781d90ec8f01c4ed033a30322686" alt="" aria-hidden="true" style="position: absolute; left: 728px; top: 830px; width: 22px; height: 36px; pointer-events: none">
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#3DF2D0","options":["#3DF2D0","#FFA33D","#B48CFF","#7CE35A"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { picked: 'lantern' }; }
+renderVals() {
+const accent = this.props.accent ?? '#3DF2D0';
+const all = [
+{ id: 'lantern', name: 'Lanternbearers', genre: '2.5D action RPG', icon: '/_blob/93f07133c40a431b4928924e3ed20f67', tint: '#2A1A12', pitch: 'Diablo-style dungeon crawler with FFXI jobs and subjobs', folder: '~/Projects/Lanternbearers', repo: 'github.com/redhairss/lanternbearers', online: 'redhairss.itch.io/lanternbearers', next: 'Steam Next Fest, June 2027' },
+{ id: 'grind', name: 'Grind Fest MMO', genre: '2D MMO', icon: '/_blob/62689fb737fc2469b00c42488930e6ab', tint: '#14281A', pitch: 'Real-time 2D grinding MMO with parties and trading', folder: '~/Projects/Grind Fest MMO', repo: 'github.com/redhairss/grindfestmmo', online: 'itch.io + RaGEZONE · server on VPS', next: '[next milestone]' },
+{ id: 'drift', name: 'The Drift', genre: 'Monster-part crafting', icon: '/_blob/33cfa2169eccd57f9b532310d7f70179', tint: '#1A1740', pitch: 'Castaway RPG: carve monster parts, craft gear, grow your crystal home', folder: '~/Projects/The Drift', repo: 'github.com/redhairss/the-drift', online: '[not published yet]', next: '[next milestone]' }
+];
+const projects = all.map((p) => {
+const on = p.id === this.state.picked;
+return { ...p, border: on ? accent : '#4A4380', arrow: on ? '▶' : '', pick: () => this.setState({ picked: p.id }) };
+});
+const sel = all.find((p) => p.id === this.state.picked);
+return { accent, projects, sel };
+}
+}
+</script>
+</body>
+</html>

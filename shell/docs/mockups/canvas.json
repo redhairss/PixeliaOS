@@ -1,0 +1,115 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Boot.dc.html": {
+      "h": 900,
+      "title": "PixeliaOS · 1 Boot",
+      "w": 1440,
+      "x": 0,
+      "y": 1300
+    },
+    "Config.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "PixeliaOS · 7 Config",
+      "w": 1440,
+      "x": 0,
+      "y": 3340
+    },
+    "Home.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "PixeliaOS · 3 Home",
+      "w": 1440,
+      "x": 3040,
+      "y": 1300
+    },
+    "Library.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "PixeliaOS · 4 Library",
+      "w": 1440,
+      "x": 0,
+      "y": 2320
+    },
+    "Projects.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "PixeliaOS · 5 Projects",
+      "w": 1440,
+      "x": 1520,
+      "y": 2320
+    },
+    "Quick.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "PixeliaOS · 8 Quick menu",
+      "w": 1440,
+      "x": 1520,
+      "y": 3340
+    },
+    "Stream.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "PixeliaOS · 6 Stream",
+      "w": 1440,
+      "x": 3040,
+      "y": 2320
+    },
+    "Style.dc.html": {
+      "h": 1100,
+      "title": "PixeliaOS · Standard art",
+      "w": 1440,
+      "x": 3040,
+      "y": 3340
+    },
+    "Title.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "PixeliaOS · 2 Press Start",
+      "w": 1440,
+      "x": 1520,
+      "y": 1300
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-02T03:18:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "pixelia": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "PixeliaOS",
+      "w": 240,
+      "x": 0,
+      "y": 1040
+    },
+    "standard": {
+      "fill": "teal",
+      "size": 24,
+      "text": "These mockups are the standard art for PixeliaOS. Build the Godot shell to match them: same colors, fonts, menu boxes, art and cursors. Press Play on Press Start or Home to click through every screen.",
+      "w": 560,
+      "x": 0,
+      "y": 4520
+    }
+  },
+  "order": [
+    "Boot.dc.html",
+    "Title.dc.html",
+    "Home.dc.html",
+    "Library.dc.html",
+    "Projects.dc.html",
+    "Stream.dc.html",
+    "Config.dc.html",
+    "Quick.dc.html",
+    "Style.dc.html"
+  ],
+  "pages": [],
+  "title": "PixeliaOS Mockup"
+}
