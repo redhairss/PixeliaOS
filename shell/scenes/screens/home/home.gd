@@ -19,7 +19,7 @@ func _ready() -> void:
 	Obs.changed.connect(_refresh_stream_card)
 	App.live_changed.connect(func(_live: bool) -> void: _refresh_stream_card())
 	_refresh_stream_card()
-	%NewProject.pressed.connect(_would_run.bind("pixelia-dev new-project"))
+	%NewProject.pressed.connect(App.start_new_project.bind(self))
 	%SeeAll.pressed.connect(App.go_to.bind(&"library"))
 	%SeeAll.icon = PixelGlyph.make_texture(&"play", 2, App.SOFT)
 	%OpenGodot.grab_focus()
@@ -70,7 +70,9 @@ func _fill_library() -> void:
 	add.text = "+ ADD GAME"
 	add.custom_minimum_size = Vector2(0, 117)
 	add.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	add.pressed.connect(_would_run.bind("pixelia: add a game or app"))
+	add.pressed.connect(func() -> void:
+		App.add_game_on_library = true
+		App.go_to(&"library"))
 	_library_row.add_child(add)
 
 
@@ -97,7 +99,3 @@ func _refresh_stream_card() -> void:
 func _open_project(id: String) -> void:
 	App.selected_project_id = id
 	App.go_to(&"projects")
-
-
-func _would_run(command: String) -> void:
-	print("would run: ", command)

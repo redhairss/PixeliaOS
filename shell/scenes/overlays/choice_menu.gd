@@ -8,6 +8,10 @@ extends Control
 ##       {"text": "VERIFY GAME FILES", "action": _verify},
 ##       {"text": "REMOVE FROM LIBRARY", "action": _remove, "warning": true},
 ##   ])
+##
+## With `entry`, a text box sits above the choices (New project's name):
+## each action then gets the typed text, and `entry.validate` (text -> error,
+## "" = fine) can keep the menu open with a notice.
 
 ## Longest the list gets before it scrolls.
 const MAX_LIST_HEIGHT: int = 560
@@ -18,21 +22,24 @@ signal closed
 var _host: Control
 var _return_focus: Control
 var _buttons: Array[Button] = []
+var _entry: LineEdit
+var _validate: Callable
 
 
 ## Show a menu over `host` (a screen). Each choice: {"text", "action":
 ## Callable, "warning": bool (lantern orange)}. The menu closes before the
 ## action runs.
-static func open_over(host: Control, title: String, choices: Array[Dictionary], note: String = "") -> ChoiceMenu:
+## `entry`: {"placeholder": String, "validate": Callable} adds the text box.
+static func open_over(host: Control, title: String, choices: Array[Dictionary], note: String = "", entry: Dictionary = {}) -> ChoiceMenu:
 	var menu := ChoiceMenu.new()
 	menu._host = host
-	menu._build(title, choices, note)
+	menu._build(title, choices, note, entry)
 	host.add_child(menu)
 	menu._open()
 	return menu
 
 
-func _build(title: String, choices: Array[Dictionary], note: String) -> void:
+func _build(title: String, choices: Array[Dictionary], note: String, entry: Dictionary) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()
 	dim.color = Color(App.INK, 0.6)
@@ -65,6 +72,18 @@ func _build(title: String, choices: Array[Dictionary], note: String) -> void:
 		sub.text = note
 		sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		col.add_child(sub)
+	if not entry.is_empty():
+		_entry = LineEdit.new()
+		_entry.theme_type_variation = &"SearchBox"
+		_entry.placeholder_text = entry.get("placeholder", "")
+		_entry.custom_minimum_size = Vector2(0, 69)
+		_entry.add_theme_font_size_override("font_size", 27)
+		_entry.max_length = 40
+		_entry.text_submitted.connect(func(_t: String) -> void:
+			if not _buttons.is_empty():
+				_buttons[0].grab_focus())
+		_validate = entry.get("validate", Callable())
+		col.add_child(_entry)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
@@ -83,9 +102,7 @@ func _build(title: String, choices: Array[Dictionary], note: String) -> void:
 		if c.get("warning", false):
 			b.add_theme_color_override("font_color", App.LANTERN)
 		var action: Callable = c["action"]
-		b.pressed.connect(func() -> void:
-			close()
-			action.call())
+		b.pressed.connect(_choose.bind(action))
 		list.add_child(b)
 		_buttons.append(b)
 	var rows: int = maxi(choices.size(), 1)
@@ -122,8 +139,31 @@ func _open() -> void:
 		b.focus_neighbor_right = b.get_path()
 		b.focus_neighbor_top = _buttons[wrapi(i - 1, 0, n)].get_path()
 		b.focus_neighbor_bottom = _buttons[wrapi(i + 1, 0, n)].get_path()
-	if n > 0:
+	if _entry != null:
+		# The text box sits above the list: up from the first choice reaches it.
+		_entry.focus_neighbor_bottom = _buttons[0].get_path() if n > 0 else NodePath()
+		_entry.focus_neighbor_top = _entry.get_path()
+		if n > 0:
+			_buttons[0].focus_neighbor_top = _entry.get_path()
+		_entry.grab_focus.call_deferred()
+	elif n > 0:
 		_buttons[0].grab_focus.call_deferred()
+
+
+## Run a choice. With a text box: check the text first, and pass it on.
+func _choose(action: Callable) -> void:
+	if _entry == null:
+		close()
+		action.call()
+		return
+	var text: String = _entry.text.strip_edges()
+	var problem: String = _validate.call(text) if _validate.is_valid() else ""
+	if problem != "":
+		App.notify(problem)
+		_entry.grab_focus()
+		return
+	close()
+	action.call(text)
 
 
 func close() -> void:

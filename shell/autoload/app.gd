@@ -131,6 +131,14 @@ var projects: Array[Dictionary] = [
 	},
 ]
 
+## Library opens its + add game list when it next loads (Home's + ADD GAME).
+var add_game_on_library: bool = false
+
+## Projects made with + NEW PROJECT (saved): {"name", "kind": "2d"|"3d"}.
+## Shown after the three above, in ~/Projects/<name>.
+var custom_projects: Array[Dictionary] = []
+var projects_dir: String = "~/Projects"
+
 ## Home screen LIBRARY row. "launch" = pixelia-launch arguments.
 var home_games: Array[Dictionary] = [
 	{"name": "Steam", "sub": "Big Picture", "launch": ["steam-bigpicture"]},
@@ -197,6 +205,11 @@ func load_settings() -> void:
 	if WALLPAPERS.has(wall):
 		wallpaper = wall
 	cursor_large = cfg.get_value("look", "cursor_large", false)
+	var custom: Variant = cfg.get_value("projects", "custom", [])
+	if custom is Array:
+		for c: Variant in custom:
+			if c is Dictionary and c.get("name") is String and get_project(project_id(c["name"])).is_empty():
+				_append_custom_project(c["name"], String(c.get("kind", "2d")))
 	var last: String = cfg.get_value("projects", "last", last_project_id)
 	if not get_project(last).is_empty():
 		last_project_id = last
@@ -225,6 +238,7 @@ func save_settings() -> void:
 	cfg.set_value("look", "wallpaper", wallpaper)
 	cfg.set_value("look", "cursor_large", cursor_large)
 	cfg.set_value("projects", "last", last_project_id)
+	cfg.set_value("projects", "custom", custom_projects)
 	cfg.set_value("library", "favorites", favorites.keys())
 	cfg.set_value("library", "added", added_games)
 	DirAccess.make_dir_recursive_absolute(settings_path.get_base_dir())
@@ -260,6 +274,77 @@ func set_login_autostart(on: bool) -> bool:
 	f.store_string("[Desktop Entry]\nType=Application\nName=PixeliaOS\nExec=pixelia-shell\nHidden=true\n")
 	f.close()
 	return true
+
+
+## Project id for a name: "custom_" + lowercase letters and digits.
+func project_id(project_name: String) -> String:
+	var id: String = ""
+	for ch: String in project_name.to_lower():
+		id += ch if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") else "_"
+	return "custom_" + id
+
+
+## Is this a usable new project name? "" if yes, else what's wrong (shown
+## as a notice). Same rule as pixelia-dev new.
+func check_project_name(project_name: String) -> String:
+	if project_name == "":
+		return "TYPE A NAME FIRST"
+	var re := RegEx.create_from_string("^[A-Za-z0-9][A-Za-z0-9 _-]{0,39}$")
+	if re.search(project_name) == null:
+		return "USE LETTERS, NUMBERS, SPACES, - OR _"
+	for p: Dictionary in projects:
+		if String(p["name"]).to_lower() == project_name.to_lower() or project_id(p["name"]) == project_id(project_name):
+			return "%s IS ALREADY A PROJECT" % project_name.to_upper()
+	return ""
+
+
+## + NEW PROJECT (Home and Projects): ask for a name and a kind over `host`,
+## then make it with pixelia-dev new and open it in Godot.
+func start_new_project(host: Control) -> void:
+	ChoiceMenu.open_over(host, "NEW PROJECT", [
+		{"text": "2D PIXEL ART  ·  COMPATIBILITY", "action": _create_project.bind("2d")},
+		{"text": "2D/3D  ·  FORWARD+", "action": _create_project.bind("3d")},
+	], "Type a name, then pick a kind. It goes in ~/Projects with git set up, and opens in Godot.",
+		{"placeholder": "PROJECT NAME", "validate": check_project_name})
+
+
+func _create_project(project_name: String, kind: String) -> void:
+	var folder: String = projects_dir.path_join(project_name)
+	notify("MAKING %s..." % project_name.to_upper(), false)
+	Host.run_async("pixelia-dev", PackedStringArray(["new", folder, kind]), func(result: Dictionary) -> void:
+		if result["code"] != 0:
+			var why: String = String(result["output"]).trim_prefix("pixelia-dev: ")
+			notify(why.to_upper() if result["code"] == 2 else "COULD NOT MAKE %s" % project_name.to_upper())
+			push_warning("pixelia-dev new failed: %s" % result["output"])
+			return
+		var id: String = add_custom_project(project_name, kind)
+		selected_project_id = id
+		last_project_id = id
+		Host.run("pixelia-dev", PackedStringArray(["editor", folder]))
+		notify("MADE %s · OPENING GODOT" % project_name.to_upper(), false)
+		go_to(&"projects"))
+
+
+## Add a project made by pixelia-dev new (saved). Returns its id.
+func add_custom_project(project_name: String, kind: String) -> String:
+	var id: String = _append_custom_project(project_name, kind)
+	save_settings()
+	return id
+
+
+func _append_custom_project(project_name: String, kind: String) -> String:
+	custom_projects.append({"name": project_name, "kind": kind})
+	var id: String = project_id(project_name)
+	projects.append({
+		"id": id, "name": project_name, "genre": "Godot · %s" % ("2D pixel art" if kind == "2d" else "2D/3D"),
+		"icon": "res://assets/art/icons/new-project.png", "tint": Color("#1A2A40"),
+		"pitch": "A new Godot project",
+		"folder": projects_dir.path_join(project_name), "engine": "Godot 4.7.2",
+		"repo": "[no repo yet]", "branch": "main",
+		"online": "[not published yet]", "next": "[next milestone]",
+		"itch": "",
+	})
+	return id
 
 
 func set_favorite(id: String, on: bool) -> void:

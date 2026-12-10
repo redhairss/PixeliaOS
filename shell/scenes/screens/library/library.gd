@@ -30,6 +30,9 @@ func _ready() -> void:
 	_rebuild_grid()
 	_show_selected()
 	_focus_selected()
+	if App.add_game_on_library:
+		App.add_game_on_library = false
+		_add_game()
 
 
 func _unhandled_input(event: InputEvent) -> void:

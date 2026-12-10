@@ -8,6 +8,10 @@
 #   pixelia-dev itch     <folder> <target> butler push <folder>/export <target>
 #   pixelia-dev git      <folder>          JSON: {"branch", "dirty", "remote"}
 #                                          (branch "" = not a git repo)
+#   pixelia-dev new      <folder> <2d|3d>  make a new Godot 4.7 project there
+#                                          (2d = pixel art, Compatibility;
+#                                          3d = Forward+), git init + first
+#                                          commit. Exit 2 = folder exists.
 #
 # <folder> may start with ~ (it's expanded here). Every program is started
 # detached, so this script returns right away and the shell keeps running.
@@ -21,9 +25,69 @@ die() { echo "pixelia-dev: $*" >&2; exit 1; }
 # Start a program fully detached from the shell (its own session, no output).
 detach() { setsid -f "$@" >/dev/null 2>&1 < /dev/null; }
 
-[ $# -ge 2 ] || die "usage: pixelia-dev <editor|playtest|claude|folder|itch|git> <folder> [target]"
+# New Godot project: project.godot set up like Kyle's projects, a Godot
+# .gitignore, and a git repo with a first commit.
+new_project() {
+    local folder="$1" kind="$2" name renderer features filter
+    name="$(basename "$folder")"
+    [[ "$name" =~ ^[A-Za-z0-9][A-Za-z0-9\ _-]{0,39}$ ]] || die "use letters, numbers, spaces, - or _ (up to 40)"
+    case "$kind" in
+        2d) renderer="gl_compatibility"; features="GL Compatibility"; filter=0 ;;
+        3d) renderer="forward_plus"; features="Forward Plus"; filter=1 ;;
+        *) die "kind must be 2d or 3d" ;;
+    esac
+    if [ -e "$folder" ]; then
+        echo "pixelia-dev: a folder named $name is already in Projects" >&2
+        exit 2
+    fi
+    mkdir "$folder" || die "could not make $folder"
+    cat > "$folder/project.godot" <<GODOT
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="$name"
+config/features=PackedStringArray("4.7", "$features")
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+renderer/rendering_method="$renderer"
+renderer/rendering_method.mobile="$renderer"
+textures/canvas_textures/default_texture_filter=$filter
+GODOT
+    if [ "$kind" = 3d ]; then
+        # Forward+ ignores the .mobile line; keep it on the mobile renderer.
+        sed -i 's/^renderer\/rendering_method.mobile=.*/renderer\/rendering_method.mobile="mobile"/' "$folder/project.godot"
+    fi
+    printf '%s\n' '# Godot 4' '.godot/' '/android/' '' '# Exports' 'export/' '*.tmp' > "$folder/.gitignore"
+    printf '%s\n' '# Normalize line endings for all files that Git considers text files.' '* text=auto eol=lf' > "$folder/.gitattributes"
+    git -C "$folder" init -q -b main
+    git -C "$folder" add -A
+    git -C "$folder" commit -q -m "New Godot 4.7 project ($kind)" >/dev/null 2>&1 || true
+}
+
+[ $# -ge 2 ] || die "usage: pixelia-dev <editor|playtest|claude|folder|itch|git|new> <folder> [target]"
 action="$1"
 folder="${2/#\~/$HOME}"
+if [ "$action" = new ]; then
+    new_project "$folder" "${3:-}"
+    exit 0
+fi
 [ -d "$folder" ] || die "no such folder: $folder"
 
 case "$action" in

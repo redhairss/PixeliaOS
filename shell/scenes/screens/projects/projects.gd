@@ -27,7 +27,7 @@ func _ready() -> void:
 		_list.add_child(tile)
 		_list.move_child(tile, _list.get_child_count() - 2) # above "+ NEW PROJECT"
 		_tiles[p["id"]] = tile
-	%NewProject.pressed.connect(_would_run.bind("pixelia-dev new-project"))
+	%NewProject.pressed.connect(App.start_new_project.bind(self))
 	%OpenGodot.pressed.connect(_open_godot)
 	%ClaudeCode.pressed.connect(_claude_code)
 	%OpenFolder.pressed.connect(_open_folder)
@@ -121,7 +121,3 @@ func _push_itch() -> void:
 ## Run a pixelia-dev action on the selected project's folder.
 func _dev(action: String) -> void:
 	Host.run("pixelia-dev", PackedStringArray([action, _project()["folder"]]))
-
-
-func _would_run(command: String) -> void:
-	print("would run: ", command)
