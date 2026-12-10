@@ -41,6 +41,7 @@ theme_type_variation = &"DateLabel"
 text = "P1"
 
 [node name="Dot" type="Control" parent="Row/Status/P1"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 script = ExtResource("4_glyph")

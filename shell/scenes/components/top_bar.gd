@@ -1,6 +1,7 @@
 class_name TopBar
 extends PanelContainer
-## Wordmark, nav tabs, P1 controller dot, date and clock.
+## Wordmark, nav tabs, P1 controller dot (accent with a controller
+## connected, dim without), date and clock.
 
 signal tab_chosen(screen: StringName)
 
@@ -31,6 +32,14 @@ func _ready() -> void:
 	%NavTabs.tab_chosen.connect(tab_chosen.emit)
 	%ClockTimer.timeout.connect(_update_clock)
 	_update_clock()
+	Input.joy_connection_changed.connect(func(_id: int, _on: bool) -> void: _update_pad_dot())
+	_update_pad_dot()
+
+
+func _update_pad_dot() -> void:
+	var dot: PixelGlyph = %Dot
+	dot.use_accent = not Input.get_connected_joypads().is_empty()
+	dot.color = App.EDGE
 
 
 func _update_clock() -> void:
