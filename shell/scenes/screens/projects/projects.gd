@@ -5,7 +5,8 @@ extends Control
 
 const TILE_SCENE: PackedScene = preload("res://scenes/components/tile.tscn")
 
-@onready var _list: VBoxContainer = %List
+## Project tiles and + NEW PROJECT, inside the list's scroll area.
+@onready var _list: VBoxContainer = %Tiles
 
 ## Project id -> its tile.
 var _tiles: Dictionary[String, Tile] = {}
@@ -37,6 +38,10 @@ func _ready() -> void:
 	%EditInfo.pressed.connect(_edit_info)
 	_select(App.selected_project_id)
 	_tiles[App.selected_project_id].grab_focus()
+	# The scroll area only knows tile positions after the first layout.
+	await get_tree().process_frame
+	if is_inside_tree():
+		(%Tiles.get_parent() as ScrollContainer).ensure_control_visible(_tiles[App.selected_project_id])
 	for p: Dictionary in App.projects:
 		Host.run_async("pixelia-dev", PackedStringArray(["git", p["folder"]]), _on_git.bind(p["id"]))
 
@@ -80,6 +85,9 @@ func _show_git() -> void:
 	if g.is_empty():
 		%Repo.text = p["repo"]
 		%Branch.text = "%s · CHECKING..." % p["branch"]
+	elif g.get("missing", false):
+		%Repo.text = p["repo"]
+		%Branch.text = "FOLDER NOT FOUND"
 	elif g["branch"] == "":
 		%Repo.text = p["repo"]
 		%Branch.text = "NOT A GIT REPO"
@@ -89,10 +97,12 @@ func _show_git() -> void:
 
 
 func _on_git(result: Dictionary, id: String) -> void:
-	var data: Variant = JSON.parse_string(result["output"])
-	if result["code"] != 0 or not data is Dictionary:
-		push_warning("pixelia-dev git %s failed: %s" % [id, result["output"]])
-		data = {"branch": "", "dirty": false, "remote": ""}
+	var data: Variant = JSON.parse_string(result["output"]) if result["code"] == 0 else null
+	if not data is Dictionary:
+		var missing: bool = String(result["output"]).contains("no such folder")
+		if not missing:
+			push_warning("pixelia-dev git %s failed: %s" % [id, result["output"]])
+		data = {"branch": "", "dirty": false, "remote": "", "missing": missing}
 	_git[id] = data
 	if id == App.selected_project_id:
 		_show_git()
@@ -142,7 +152,16 @@ func _edit_info() -> void:
 	for f: Array in INFO_FIELDS:
 		var current: String = p.get(f[0], "")
 		choices.append({"text": "%s: %s" % [f[1], current.to_upper() if current != "" else "[NOT SET]"], "action": _edit_field.bind(f)})
+	if App.is_custom_project(p["id"]):
+		choices.append({"text": "REMOVE FROM PIXELIAOS (KEEPS THE FOLDER)", "action": _remove_project.bind(p["id"], p["name"]), "warning": true})
 	ChoiceMenu.open_over(self, String(p["name"]).to_upper(), choices)
+
+
+## Takes a + NEW PROJECT project off the shell. Its folder stays on disk.
+func _remove_project(id: String, project_name: String) -> void:
+	App.remove_custom_project(id)
+	App.notify("REMOVED %s FROM PIXELIAOS · ITS FOLDER IS STILL IN PROJECTS" % project_name.to_upper(), false)
+	App.go_to(&"projects")
 
 
 func _edit_field(f: Array) -> void:

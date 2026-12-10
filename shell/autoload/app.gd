@@ -341,6 +341,36 @@ func _create_project(project_name: String, kind: String) -> void:
 		go_to(&"projects"))
 
 
+func is_custom_project(id: String) -> bool:
+	return custom_projects.any(func(c: Dictionary) -> bool: return project_id(c["name"]) == id)
+
+
+## Take a + NEW PROJECT project off the shell (saved). Never touches files.
+func remove_custom_project(id: String) -> void:
+	custom_projects = custom_projects.filter(func(c: Dictionary) -> bool: return project_id(c["name"]) != id)
+	projects = projects.filter(func(p: Dictionary) -> bool: return p["id"] != id)
+	_project_info.erase(id)
+	if last_project_id == id:
+		last_project_id = projects[0]["id"]
+	if selected_project_id == id:
+		selected_project_id = last_project_id
+	save_settings()
+
+
+## Home's PROJECTS row: every project, or with more than 4, the last one
+## opened first and then the rest in order, 4 in all.
+func home_projects() -> Array[Dictionary]:
+	if projects.size() <= 4:
+		return projects
+	var row: Array[Dictionary] = [get_project(last_project_id)]
+	for p: Dictionary in projects:
+		if row.size() == 4:
+			break
+		if p["id"] != last_project_id:
+			row.append(p)
+	return row
+
+
 ## Add a project made by pixelia-dev new (saved). Returns its id.
 func add_custom_project(project_name: String, kind: String) -> String:
 	var id: String = _append_custom_project(project_name, kind)

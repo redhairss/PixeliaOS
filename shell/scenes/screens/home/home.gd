@@ -43,7 +43,7 @@ func _fill_continue_card() -> void:
 
 
 func _fill_projects() -> void:
-	for p: Dictionary in App.projects:
+	for p: Dictionary in App.home_projects():
 		var tile: Tile = TILE_SCENE.instantiate()
 		tile.theme_type_variation = &"ProjectTile"
 		tile.title = p["name"]
