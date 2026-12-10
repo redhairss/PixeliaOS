@@ -113,6 +113,7 @@ Do these in order. After each step, stop and tell Kyle exactly what to try.
 
 - **Phase 2, wire it up:** helper scripts in `/usr/libexec/pixelia/` (`pixelia-launch`, `pixelia-steam-list` → JSON, `pixelia-dev`, `pixelia-stats`, `pixelia-sys`), called with `OS.create_process()` / `OS.execute()`. Steam games come from `libraryfolders.vdf` + `appmanifest_*.acf`, launched with `steam steam://rungameid/<appid>`. OBS is controlled over obs-websocket on port 4455 (password written by pixelia-setup). **Gotcha:** while the shell runs inside the Godot Flatpak editor it's sandboxed, so host commands need `flatpak-spawn --host <cmd>`. Detect the sandbox with `FileAccess.file_exists("/.flatpak-info")`. The exported build runs natively and doesn't need it.
 - **Phase 3, make it the session:** export a Linux build, ship it in the image at `/usr/share/pixelia/shell/`, and run it as a gamescope-session-plus session with a fallback to the KDE desktop if it fails.
+  - **PixeliaOS app shortcut (Kyle asked for this):** also ship a desktop entry (`/usr/share/applications/pixelia-shell.desktop`, name "PixeliaOS", the crystal logo as its icon) that opens the shell fullscreen on top of the KDE desktop. Then Kyle can reopen it from the app menu or a pinned taskbar icon after "Return to desktop" without logging out. If the shell is already running, bring it to the front instead of starting a second copy. In this mode, "Return to desktop" just closes (or minimizes) the shell; in the login session it ends the session and goes to KDE.
 
 ## Repo notes
 
