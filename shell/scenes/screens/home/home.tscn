@@ -1,0 +1,279 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/screens/home/home.gd" id="1_home"]
+[ext_resource type="Texture2D" path="res://assets/art/wallpaper-night-castle.jpg" id="2_wall"]
+[ext_resource type="Texture2D" path="res://assets/art/title-lantern-cliff.jpg" id="3_title"]
+[ext_resource type="PackedScene" path="res://scenes/components/top_bar.tscn" id="4_top"]
+[ext_resource type="PackedScene" path="res://scenes/components/hint_bar.tscn" id="5_hint"]
+[ext_resource type="Script" path="res://scenes/components/go_live_button.gd" id="6_live"]
+[ext_resource type="Script" path="res://scenes/components/pixel_glyph.gd" id="7_glyph"]
+
+[sub_resource type="AtlasTexture" id="HeroArt"]
+atlas = ExtResource("3_title")
+region = Rect2(338, 549, 400, 333)
+
+[node name="Home" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_home")
+
+[node name="Wallpaper" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -960.0
+offset_top = -1072.0
+offset_right = 960.0
+grow_horizontal = 2
+grow_vertical = 0
+texture = ExtResource("2_wall")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TopBar" parent="Layout" instance=ExtResource("4_top")]
+unique_name_in_owner = true
+layout_mode = 2
+active_tab = &"home"
+
+[node name="Margin" type="MarginContainer" parent="Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 37
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 0
+
+[node name="Main" type="VBoxContainer" parent="Layout/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 29
+
+[node name="Cards" type="HBoxContainer" parent="Layout/Margin/Main"]
+custom_minimum_size = Vector2(0, 341)
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Continue" type="PanelContainer" parent="Layout/Margin/Main/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MenuBoxFlush"
+
+[node name="Row" type="HBoxContainer" parent="Layout/Margin/Main/Cards/Continue"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Body" type="MarginContainer" parent="Layout/Margin/Main/Cards/Continue/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 37
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 37
+theme_override_constants/margin_bottom = 32
+
+[node name="Col" type="VBoxContainer" parent="Layout/Margin/Main/Cards/Continue/Row/Body"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Tag" type="HBoxContainer" parent="Layout/Margin/Main/Cards/Continue/Row/Body/Col"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Play" type="Control" parent="Layout/Margin/Main/Cards/Continue/Row/Body/Col/Tag"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("7_glyph")
+glyph = &"play"
+pixel_scale = 2
+color = Color(1, 0.6392157, 0.23921569, 1)
+
+[node name="Label" type="Label" parent="Layout/Margin/Main/Cards/Continue/Row/Body/Col/Tag"]
+layout_mode = 2
+theme_type_variation = &"TipLabel"
+theme_override_font_sizes/font_size = 32
+text = "CONTINUE"
+
+[node name="ProjectName" type="Label" parent="Layout/Margin/Main/Cards/Continue/Row/Body/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_constants/shadow_offset_x = 5
+theme_override_constants/shadow_offset_y = 5
+theme_override_font_sizes/font_size = 69
+text = "Lanternbearers"
+
+[node name="ProjectInfo" type="Label" parent="Layout/Margin/Main/Cards/Continue/Row/Body/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 24
+text = "2.5D action RPG · Godot · ~/Projects/Lanternbearers"
+
+[node name="Spacer" type="Control" parent="Layout/Margin/Main/Cards/Continue/Row/Body/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Layout/Margin/Main/Cards/Continue/Row/Body/Col"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="OpenGodot" type="Button" parent="Layout/Margin/Main/Cards/Continue/Row/Body/Col/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "OPEN IN GODOT"
+
+[node name="ClaudeCode" type="Button" parent="Layout/Margin/Main/Cards/Continue/Row/Body/Col/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+text = "CLAUDE CODE"
+
+[node name="Playtest" type="Button" parent="Layout/Margin/Main/Cards/Continue/Row/Body/Col/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+text = "PLAYTEST"
+
+[node name="Divider" type="ColorRect" parent="Layout/Margin/Main/Cards/Continue/Row"]
+custom_minimum_size = Vector2(4, 0)
+layout_mode = 2
+color = Color(0.92941177, 0.9137255, 1, 1)
+
+[node name="Hero" type="TextureRect" parent="Layout/Margin/Main/Cards/Continue/Row"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+texture = SubResource("HeroArt")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Stream" type="PanelContainer" parent="Layout/Margin/Main/Cards"]
+custom_minimum_size = Vector2(507, 0)
+layout_mode = 2
+theme_type_variation = &"MenuBox"
+
+[node name="Col" type="VBoxContainer" parent="Layout/Margin/Main/Cards/Stream"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Head" type="HBoxContainer" parent="Layout/Margin/Main/Cards/Stream/Col"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Layout/Margin/Main/Cards/Stream/Col/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HeadingLabel"
+text = "STREAM"
+
+[node name="Square" type="Control" parent="Layout/Margin/Main/Cards/Stream/Col/Head"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("7_glyph")
+glyph = &"square"
+pixel_scale = 2
+color = Color(0.6627451, 0.6392157, 0.81960785, 1)
+
+[node name="Status" type="Label" parent="Layout/Margin/Main/Cards/Stream/Col/Head"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+theme_override_colors/font_color = Color(0.6627451, 0.6392157, 0.81960785, 1)
+theme_override_font_sizes/font_size = 29
+text = "OFFLINE"
+
+[node name="StreamHandle" type="Label" parent="Layout/Margin/Main/Cards/Stream/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_font_sizes/font_size = 32
+text = "ADHDGamerzzz"
+
+[node name="Scene" type="Label" parent="Layout/Margin/Main/Cards/Stream/Col"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+theme_override_colors/font_color = Color(0.6627451, 0.6392157, 0.81960785, 1)
+theme_override_font_sizes/font_size = 29
+text = "SCENE: [PICK SCENE] · MIC ON"
+
+[node name="Spacer" type="Control" parent="Layout/Margin/Main/Cards/Stream/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="GoLive" type="Button" parent="Layout/Margin/Main/Cards/Stream/Col"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+theme_override_font_sizes/font_size = 29
+script = ExtResource("6_live")
+
+[node name="RecordClip" type="Button" parent="Layout/Margin/Main/Cards/Stream/Col"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 59)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "RECORD DEVLOG CLIP"
+
+[node name="Projects" type="VBoxContainer" parent="Layout/Margin/Main"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Head" type="HBoxContainer" parent="Layout/Margin/Main/Projects"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Layout/Margin/Main/Projects/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SectionHeading"
+text = "PROJECTS"
+
+[node name="NewProject" type="Button" parent="Layout/Margin/Main/Projects/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TextLink"
+text = "+ NEW PROJECT"
+
+[node name="ProjectsRow" type="HBoxContainer" parent="Layout/Margin/Main/Projects"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+theme_override_constants/separation = 21
+
+[node name="Library" type="VBoxContainer" parent="Layout/Margin/Main"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Head" type="HBoxContainer" parent="Layout/Margin/Main/Library"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Layout/Margin/Main/Library/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SectionHeading"
+text = "LIBRARY"
+
+[node name="SeeAll" type="Button" parent="Layout/Margin/Main/Library/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TextLink"
+text = "SEE ALL"
+icon_alignment = 2
+
+[node name="LibraryRow" type="HBoxContainer" parent="Layout/Margin/Main/Library"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 21
+
+[node name="HintBar" parent="Layout" instance=ExtResource("5_hint")]
+layout_mode = 2

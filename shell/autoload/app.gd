@@ -31,6 +31,7 @@ const ACCENTS: Dictionary[String, Color] = {
 const ACCENT_COLOR_ITEMS: Array[Array] = [
 	["font_color", "AccentLabel"],
 	["caret_color", "LineEdit"],
+	["font_focus_color", "TextLink"],
 ]
 
 const THEME: Theme = preload("res://theme/pixelia_theme.tres")
@@ -39,7 +40,7 @@ const THEME: Theme = preload("res://theme/pixelia_theme.tres")
 const SCREENS: Dictionary[StringName, String] = {
 	&"boot": "res://scenes/screens/boot/boot.tscn",
 	&"title": "res://scenes/screens/title/title.tscn",
-	&"home": "res://scenes/screens/placeholder/placeholder.tscn",
+	&"home": "res://scenes/screens/home/home.tscn",
 	&"library": "res://scenes/screens/placeholder/placeholder.tscn",
 	&"projects": "res://scenes/screens/placeholder/placeholder.tscn",
 	&"stream": "res://scenes/screens/placeholder/placeholder.tscn",
@@ -87,11 +88,11 @@ var projects: Array[Dictionary] = [
 
 ## Home screen LIBRARY row.
 var home_games: Array[Dictionary] = [
-	{"name": "Steam", "sub": "Big Picture"},
-	{"name": "CatsEyeXI", "sub": "FFXI server"},
-	{"name": "OSRS", "sub": "RuneLite"},
-	{"name": "City of Heroes", "sub": "Homecoming"},
-	{"name": "Emulators", "sub": "Retro collection"},
+	{"name": "Steam", "sub": "Big Picture", "launch": "steam steam://open/bigpicture"},
+	{"name": "CatsEyeXI", "sub": "FFXI server", "launch": "[CatsEyeXI launcher]"},
+	{"name": "OSRS", "sub": "RuneLite", "launch": "flatpak run net.runelite.RuneLite"},
+	{"name": "City of Heroes", "sub": "Homecoming", "launch": "[Homecoming launcher]"},
+	{"name": "Emulators", "sub": "Retro collection", "launch": "flatpak run net.retrodeck.retrodeck"},
 ]
 
 ## Library screen grid. kind is the filter: STEAM, RETRODECK or ADDED.
@@ -123,6 +124,10 @@ var brightness: int = 12
 var toggles: Dictionary[String, bool] = {"WI-FI": true, "BLUETOOTH": true, "DND": false}
 
 var last_project_id: String = "lantern"
+## Project to show when the Projects screen opens (set by Home's tiles).
+var selected_project_id: String = "lantern"
+
+var stream_handle: String = "ADHDGamerzzz"
 
 
 func _ready() -> void:
