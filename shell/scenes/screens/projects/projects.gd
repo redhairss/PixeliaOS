@@ -21,7 +21,7 @@ func _ready() -> void:
 		tile.tile_icon = load(p["icon"])
 		tile.arrow_when_selected = true
 		tile.focus_entered.connect(_select.bind(p["id"]))
-		tile.pressed.connect(_open_godot)
+		SelectFirst.on_press(tile, _open_godot)
 		_list.add_child(tile)
 		_list.move_child(tile, _list.get_child_count() - 2) # above "+ NEW PROJECT"
 		_tiles[p["id"]] = tile

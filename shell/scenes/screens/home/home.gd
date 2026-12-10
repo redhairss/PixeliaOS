@@ -47,7 +47,7 @@ func _fill_projects() -> void:
 		tile.tile_icon = load(p["icon"])
 		tile.tile_icon_size = 96
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tile.pressed.connect(_open_project.bind(p["id"]))
+		SelectFirst.on_press(tile, _open_project.bind(p["id"]))
 		_projects_row.add_child(tile)
 
 
@@ -60,7 +60,7 @@ func _fill_library() -> void:
 		tile.custom_minimum_size = Vector2(0, 117)
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tile.size_flags_stretch_ratio = 1.0
-		tile.pressed.connect(App.launch.bind(g["launch"], g["name"]))
+		SelectFirst.on_press(tile, App.launch.bind(g["launch"], g["name"]))
 		_library_row.add_child(tile)
 	var add := Button.new()
 	add.theme_type_variation = &"AddTile"

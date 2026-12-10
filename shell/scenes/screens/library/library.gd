@@ -121,7 +121,7 @@ func _make_cover(g: Dictionary) -> Control:
 	cover.custom_minimum_size = Vector2(0, 261)
 	cover.add_child(_cover_art(g, 1, 27, Vector2i(168, 252)))
 	cover.focus_entered.connect(_select.bind(g["id"]))
-	cover.pressed.connect(_play)
+	SelectFirst.on_press(cover, _play)
 	var name_label := Label.new()
 	name_label.theme_type_variation = &"SmallLabel"
 	name_label.add_theme_font_size_override("font_size", 23)
