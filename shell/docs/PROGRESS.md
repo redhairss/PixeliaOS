@@ -19,6 +19,7 @@ Newest first. Update with the **checkpoint** / **wrap up** keywords (see CLAUDE.
 - No GitHub repo is created for new projects (public-facing; do it from Claude Code in the project).
 
 **Open**
+- Stream screen shows up to 6 OBS scenes (shorter tiles, 3 rows of 2, past 4). Kyle's collection "Lanternbearers Stream" has 5: Starting Soon, Game, Desktop, BRB, Ending.
 - Fixed: controller presses in a game also clicked things in the shell behind it. `project.godot` now sets `input_devices/joypads/ignore_joypad_on_unfocused_application=true`, so the shell ignores the pad whenever another window is in front. Needs the next image build + `sudo bootc upgrade` to test.
 - Sound added and installed (Kyle: "it works"): boot chime, button blips, calm menu music loop that pauses when another window is in front or while live; MUSIC switch in the Quick menu, MENU MUSIC + BUTTON SOUNDS in Config > Audio. Sounds come from `shell/tools/make_sounds.py` (run it again after tweaking).
 - Still to try on the installed build: + NEW PROJECT, EDIT INFO, favorites, Config sections, PERF OVERLAY, Push to itch.

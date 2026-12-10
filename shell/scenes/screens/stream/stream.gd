@@ -4,8 +4,11 @@ extends Control
 ## autoload. While OBS is closed it shows placeholders, and Go Live (or any
 ## OBS button) opens OBS.
 
-## How many scene tiles and mixer channels fit.
-const MAX_SCENES: int = 4
+## How many scene tiles and mixer channels fit. Past 4 scenes the tiles get
+## shorter (3 rows of 2) so the block keeps its height.
+const MAX_SCENES: int = 6
+const SCENE_TILE_HEIGHT: int = 200
+const SCENE_TILE_HEIGHT_SHORT: int = 128
 const MAX_CHANNELS: int = 4
 const PLACEHOLDER_SCENES: Array[String] = ["[Your scene 1]", "[Your scene 2]", "[Your scene 3]", "[Your scene 4]"]
 const PLACEHOLDER_CHANNELS: Array[String] = ["[MIC]", "[DESKTOP AUDIO]", "[MUSIC]"]
@@ -93,8 +96,9 @@ func _refresh_scenes() -> void:
 		for b: Button in _scene_buttons:
 			b.queue_free()
 		_scene_buttons.clear()
+		var tile_height: int = SCENE_TILE_HEIGHT if names.size() <= 4 else SCENE_TILE_HEIGHT_SHORT
 		for scene: String in names:
-			_scene_buttons.append(_make_scene(scene))
+			_scene_buttons.append(_make_scene(scene, tile_height))
 		_shown_scenes = names.duplicate()
 		if had_focus:
 			_go_live.grab_focus()
@@ -183,10 +187,10 @@ static func _length_text(seconds: int) -> String:
 	return "%d:%02d" % [seconds / 60, seconds % 60]
 
 
-func _make_scene(scene: String) -> Button:
+func _make_scene(scene: String, height: int) -> Button:
 	var b := Button.new()
 	b.theme_type_variation = &"Tile"
-	b.custom_minimum_size = Vector2(0, 200)
+	b.custom_minimum_size = Vector2(0, height)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(Obs.set_scene.bind(scene))
 	var margin := MarginContainer.new()
