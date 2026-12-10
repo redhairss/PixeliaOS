@@ -327,6 +327,12 @@ custom_minimum_size = Vector2(0, 69)
 layout_mode = 2
 text = "PUSH TO ITCH"
 
+[node name="EditInfo" type="Button" parent="Layout/Margin/Main/Detail/Col/Body/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+text = "EDIT INFO"
+
 [node name="HintBar" parent="Layout" instance=ExtResource("4_hint")]
 layout_mode = 2
 hints = PackedStringArray("a:OPEN IN GODOT", "x:CLAUDE CODE", "y:OPEN FOLDER", "b:BACK")

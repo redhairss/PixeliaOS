@@ -29,7 +29,8 @@ var _validate: Callable
 ## Show a menu over `host` (a screen). Each choice: {"text", "action":
 ## Callable, "warning": bool (lantern orange)}. The menu closes before the
 ## action runs.
-## `entry`: {"placeholder": String, "validate": Callable} adds the text box.
+## `entry`: {"placeholder", "validate": Callable, "text" (start text),
+## "max" (length, default 40)} adds the text box.
 static func open_over(host: Control, title: String, choices: Array[Dictionary], note: String = "", entry: Dictionary = {}) -> ChoiceMenu:
 	var menu := ChoiceMenu.new()
 	menu._host = host
@@ -78,7 +79,9 @@ func _build(title: String, choices: Array[Dictionary], note: String, entry: Dict
 		_entry.placeholder_text = entry.get("placeholder", "")
 		_entry.custom_minimum_size = Vector2(0, 69)
 		_entry.add_theme_font_size_override("font_size", 27)
-		_entry.max_length = 40
+		_entry.max_length = entry.get("max", 40)
+		_entry.text = entry.get("text", "")
+		_entry.caret_column = _entry.text.length()
 		_entry.text_submitted.connect(func(_t: String) -> void:
 			if not _buttons.is_empty():
 				_buttons[0].grab_focus())

@@ -134,6 +134,11 @@ var projects: Array[Dictionary] = [
 ## Library opens its + add game list when it next loads (Home's + ADD GAME).
 var add_game_on_library: bool = false
 
+## Project details Kyle edited (EDIT INFO, PUSH TO ITCH), saved:
+## project id -> {key: text}. Keys are PROJECT_INFO_KEYS.
+var _project_info: Dictionary = {}
+const PROJECT_INFO_KEYS: Array[String] = ["next", "online", "itch", "pitch"]
+
 ## Projects made with + NEW PROJECT (saved): {"name", "kind": "2d"|"3d"}.
 ## Shown after the three above, in ~/Projects/<name>.
 var custom_projects: Array[Dictionary] = []
@@ -210,12 +215,16 @@ func load_settings() -> void:
 		for c: Variant in custom:
 			if c is Dictionary and c.get("name") is String and get_project(project_id(c["name"])).is_empty():
 				_append_custom_project(c["name"], String(c.get("kind", "2d")))
-	var itch: Variant = cfg.get_value("projects", "itch", {})
-	if itch is Dictionary:
-		for id: Variant in itch:
-			var p: Dictionary = get_project(String(id))
-			if not p.is_empty() and itch[id] is String:
-				p["itch"] = itch[id]
+	_project_info.clear()
+	var info: Variant = cfg.get_value("projects", "info", {})
+	if info is Dictionary:
+		for id: Variant in info:
+			var fields: Variant = info[id]
+			if not fields is Dictionary:
+				continue
+			for key: Variant in fields:
+				if String(key) in PROJECT_INFO_KEYS and fields[key] is String:
+					_apply_project_info(String(id), String(key), fields[key])
 	var last: String = cfg.get_value("projects", "last", last_project_id)
 	if not get_project(last).is_empty():
 		last_project_id = last
@@ -245,11 +254,7 @@ func save_settings() -> void:
 	cfg.set_value("look", "cursor_large", cursor_large)
 	cfg.set_value("projects", "last", last_project_id)
 	cfg.set_value("projects", "custom", custom_projects)
-	var itch: Dictionary = {}
-	for p: Dictionary in projects:
-		if p["itch"] != "":
-			itch[p["id"]] = p["itch"]
-	cfg.set_value("projects", "itch", itch)
+	cfg.set_value("projects", "info", _project_info)
 	cfg.set_value("library", "favorites", favorites.keys())
 	cfg.set_value("library", "added", added_games)
 	DirAccess.make_dir_recursive_absolute(settings_path.get_base_dir())
@@ -366,11 +371,23 @@ func check_itch_target(target: String) -> String:
 
 
 func set_itch_target(id: String, target: String) -> void:
+	set_project_info(id, "itch", target)
+
+
+## Change a project detail (next, online, itch, pitch) and save it.
+func set_project_info(id: String, key: String, value: String) -> void:
+	_apply_project_info(id, key, value)
+	save_settings()
+
+
+func _apply_project_info(id: String, key: String, value: String) -> void:
 	var p: Dictionary = get_project(id)
 	if p.is_empty():
 		return
-	p["itch"] = target
-	save_settings()
+	p[key] = value
+	if not _project_info.has(id):
+		_project_info[id] = {}
+	_project_info[id][key] = value
 
 
 ## Home's LIBRARY row: Steam (Big Picture) then up to 4 favorites, in

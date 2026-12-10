@@ -34,6 +34,7 @@ func _ready() -> void:
 	%Playtest.pressed.connect(func() -> void:
 		Host.run("pixelia-dev", PackedStringArray(["playtest", App.playtest_folder(_project())])))
 	%PushItch.pressed.connect(_push_itch)
+	%EditInfo.pressed.connect(_edit_info)
 	_select(App.selected_project_id)
 	_tiles[App.selected_project_id].grab_focus()
 	for p: Dictionary in App.projects:
@@ -124,6 +125,44 @@ func _push_itch() -> void:
 		return
 	App.notify("PUSHING %s TO ITCH.IO" % String(p["name"]).to_upper(), false)
 	Host.run("pixelia-dev", PackedStringArray(["itch", p["folder"], p["itch"]]))
+
+
+## EDIT INFO: pick a detail, then type it (saved per project).
+const INFO_FIELDS: Array[Array] = [
+	["next", "NEXT MILESTONE", "Like: Steam Next Fest, June 2027", 60],
+	["online", "ONLINE PAGE", "Like: redhairss.itch.io/the-drift", 60],
+	["itch", "ITCH.IO PAGE (FOR PUSH)", "Your itch name / game / channel, like redhairss/the-drift:linux", 60],
+	["pitch", "ONE-LINE PITCH", "What the game is, in one line", 80],
+]
+
+
+func _edit_info() -> void:
+	var p: Dictionary = _project()
+	var choices: Array[Dictionary] = []
+	for f: Array in INFO_FIELDS:
+		var current: String = p.get(f[0], "")
+		choices.append({"text": "%s: %s" % [f[1], current.to_upper() if current != "" else "[NOT SET]"], "action": _edit_field.bind(f)})
+	ChoiceMenu.open_over(self, String(p["name"]).to_upper(), choices)
+
+
+func _edit_field(f: Array) -> void:
+	var p: Dictionary = _project()
+	var current: String = p.get(f[0], "")
+	if current.begins_with("["):
+		current = "" # placeholders like [next milestone]
+	var validate: Callable = App.check_itch_target if f[0] == "itch" else _check_not_empty
+	ChoiceMenu.open_over(self, f[1], [{"text": "SAVE", "action": _save_field.bind(p["id"], f[0])}], f[2],
+		{"placeholder": f[1], "text": current, "max": f[3], "validate": validate})
+
+
+func _check_not_empty(text: String) -> String:
+	return "" if text != "" else "TYPE SOMETHING FIRST"
+
+
+func _save_field(value: String, id: String, key: String) -> void:
+	App.set_project_info(id, key, value)
+	_select(id)
+	App.notify("SAVED", false)
 
 
 func _save_itch(target: String, id: String, push: bool) -> void:
