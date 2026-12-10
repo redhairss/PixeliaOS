@@ -4,6 +4,12 @@ Newest first. Update with the **checkpoint** / **wrap up** keywords (see CLAUDE.
 
 ## 2026-12-10: Phase 3 done + polish
 
+**Stream screen v2 (Kyle approved the mockup)**
+- Live preview of the program scene (GetSourceScreenshot, 640×360 JPG, ~10/s, paused while another window is in front), scene strip, IN THIS SCENE source switches, RECORD button (button only; X stays devlog clip), STREAM HEALTH while live (bitrate, drops, OBS FPS/CPU, 5-block meter). Devlog clip list dropped from the screen.
+- OBS always runs hidden: the shell starts it with `--minimize-to-tray` (once per shell start); `pixelia-launch flatpak` now passes extra args.
+- Config > Display > PIXELIAOS SCREEN: LEFT / RIGHT (default right, saved). Kyle sets the left monitor as KDE's main so games open there.
+- Not yet tested live: RECORD, stream health.
+
 **Chat panel (Stream screen)**
 - Right column swaps AUDIO ⇄ CHAT (View button / F2, or the tabs); going live brings chat up. `Twitch` autoload reads #adhdgamerzzz over Twitch IRC (anonymous, read only) from startup; names in Twitch colours, HOST/MOD/VIP/SUB tags, subs/raids as accent lines, `idea:` and @mentions highlighted, deleted/timed-out messages removed.
 - SIGN IN TO CHAT: Twitch device code (twitch.tv/activate), then a SAY SOMETHING box sends. Needs a Twitch app (Public client) Client ID in `~/.config/pixelia/twitch-client-id`; token in `~/.config/pixelia/twitch-token.json` (0600). Public-client refresh tokens last 30 days, then sign in again.

@@ -224,11 +224,19 @@ var selected_project_id: String = "lantern"
 
 var stream_handle: String = "ADHDGamerzzz"
 
+## Which monitor the shell opens on, by position: "left" or "right". Games
+## open on KDE's main monitor, so the shell can sit on the other one.
+var shell_screen: String = "right":
+	set(value):
+		shell_screen = value
+		save_settings()
+
 
 func _ready() -> void:
 	load_settings()
 	_apply_accent()
 	_rebuild_library()
+	move_to_screen.call_deferred()
 
 
 ## Read the saved settings. Anything missing or unknown keeps its default.
@@ -246,6 +254,9 @@ func load_settings() -> void:
 	cursor_large = cfg.get_value("look", "cursor_large", false)
 	music_on = cfg.get_value("sound", "music", true)
 	sfx_on = cfg.get_value("sound", "effects", true)
+	var screen: String = cfg.get_value("display", "screen", shell_screen)
+	if screen in ["left", "right"]:
+		shell_screen = screen
 	var custom: Variant = cfg.get_value("projects", "custom", [])
 	if custom is Array:
 		for c: Variant in custom:
@@ -296,6 +307,7 @@ func save_settings() -> void:
 	cfg.set_value("look", "cursor_large", cursor_large)
 	cfg.set_value("sound", "music", music_on)
 	cfg.set_value("sound", "effects", sfx_on)
+	cfg.set_value("display", "screen", shell_screen)
 	cfg.set_value("projects", "last", last_project_id)
 	cfg.set_value("projects", "custom", custom_projects)
 	cfg.set_value("projects", "info", _project_info)
@@ -608,6 +620,28 @@ func check_for_update() -> void:
 		if data is Dictionary and data.get("available", false):
 			update_available = true
 			notify("A NEW PIXELIAOS VERSION IS READY · CONFIG > INSTALL UPDATE", false))
+
+
+## Put the shell on the leftmost or rightmost monitor (shell_screen). With
+## one monitor it stays put. Fullscreen is dropped for the move and put back.
+func move_to_screen() -> void:
+	var count: int = DisplayServer.get_screen_count()
+	if count < 2:
+		return
+	var target: int = 0
+	for i: int in count:
+		var x: int = DisplayServer.screen_get_position(i).x
+		var best: int = DisplayServer.screen_get_position(target).x
+		if (shell_screen == "right" and x > best) or (shell_screen == "left" and x < best):
+			target = i
+	var window: Window = get_window()
+	if window.current_screen == target:
+		return
+	var mode: Window.Mode = window.mode
+	if mode == Window.MODE_FULLSCREEN or mode == Window.MODE_EXCLUSIVE_FULLSCREEN:
+		window.mode = Window.MODE_WINDOWED
+	window.current_screen = target
+	window.mode = mode
 
 
 func notify(text: String, warning: bool = true) -> void:
