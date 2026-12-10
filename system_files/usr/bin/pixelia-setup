@@ -29,6 +29,7 @@ FLATPAKS=(
     net.lutris.Lutris         # Lutris: Windows games and launchers (FFXI, WoW, CoH, PSU)
     com.heroicgameslauncher.hgl  # Heroic: Epic, GOG and Amazon games
     com.bitwarden.desktop     # Bitwarden password manager
+    com.visualstudio.code     # VS Code
 )
 
 echo "${TEAL}PIXELIA${RESET}OS setup"
@@ -51,6 +52,21 @@ for app in "${FLATPAKS[@]}"; do
         warn "Could not install ${app}"
     fi
 done
+
+# Keep Godot on the version the projects use (4.7.2) so auto-updates
+# don't move it to a newer release. Undo with: flatpak mask --remove org.godotengine.Godot
+if flatpak info org.godotengine.Godot >/dev/null 2>&1; then
+    godot_ver="$(flatpak info org.godotengine.Godot 2>/dev/null | awk -F': *' '/Version/{print $2; exit}')"
+    if flatpak mask org.godotengine.Godot >/dev/null 2>&1; then
+        ok "Godot ${godot_ver:-?} pinned (won't auto-update)"
+    else
+        warn "Could not pin Godot. Check it's still 4.7.2 before opening projects."
+    fi
+    case "${godot_ver}" in
+        4.7.2*) ;;
+        *) warn "Godot is ${godot_ver:-unknown}, not 4.7.2. Don't open your projects with it yet." ;;
+    esac
+fi
 
 step "3/6  Signing in to GitHub"
 if gh auth status >/dev/null 2>&1; then
