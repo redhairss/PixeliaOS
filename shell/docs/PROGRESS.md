@@ -7,7 +7,7 @@ Newest first. Update with the **checkpoint** / **wrap up** keywords (see CLAUDE.
 **Chat panel (Stream screen)**
 - Right column swaps AUDIO ⇄ CHAT (View button / F2, or the tabs); going live brings chat up. `Twitch` autoload reads #adhdgamerzzz over Twitch IRC (anonymous, read only) from startup; names in Twitch colours, HOST/MOD/VIP/SUB tags, subs/raids as accent lines, `idea:` and @mentions highlighted, deleted/timed-out messages removed.
 - SIGN IN TO CHAT: Twitch device code (twitch.tv/activate), then a SAY SOMETHING box sends. Needs a Twitch app (Public client) Client ID in `~/.config/pixelia/twitch-client-id`; token in `~/.config/pixelia/twitch-token.json` (0600). Public-client refresh tokens last 30 days, then sign in again.
-- Open: Kyle to register the Twitch app and test sign-in + sending. Image needs a rebuild to get it outside the editor.
+- Kyle registered the Twitch app (Public); Client ID saved. Tested from the editor: sign-in and sending work ("it works"). Image needs a rebuild to get it outside the editor.
 
 **Done**
 - Step 1 tested from the image by Kyle: PixeliaOS app shortcut works.
