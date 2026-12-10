@@ -2,7 +2,7 @@
 # pixelia-sys: system controls for the shell's Quick menu and Config screen.
 #
 #   pixelia-sys status                 JSON: volume, muted, brightness, wifi,
-#                                      bluetooth, dnd, battery (null = n/a)
+#                                      bluetooth, dnd, battery (null = n/a), perf
 #   pixelia-sys volume <0-100>         speaker volume (PipeWire default sink)
 #   pixelia-sys mute <on|off>
 #   pixelia-sys brightness <0-100>     every monitor that supports DDC/CI
@@ -27,12 +27,16 @@
 #   pixelia-sys settings <page>        open a KDE settings page: display, sound,
 #                                      network, bluetooth, controller, system
 #   pixelia-sys setup                  run pixelia-setup again in a terminal
+#   pixelia-sys perf <on|off>          MangoHud in games (FPS, CPU, GPU) from the
+#                                      next login; Right Shift+F12 hides it
 
 set -uo pipefail
 
 RUN_DIR="${XDG_RUNTIME_DIR:-/tmp}"
 DND_PID="$RUN_DIR/pixelia-dnd.pid"
 DDC_BUSES="$RUN_DIR/pixelia-ddc-buses"
+PERF_ENV="$HOME/.config/environment.d/90-pixelia-mangohud.conf"
+MANGO_CONF="$HOME/.config/MangoHud/MangoHud.conf"
 
 die() { echo "pixelia-sys: $1" >&2; exit "${2:-1}"; }
 detach() { setsid -f "$@" >/dev/null 2>&1 < /dev/null; }
@@ -87,8 +91,9 @@ status() {
         break
     done
 
-    printf '{"volume": %s, "muted": %s, "brightness": %s, "wifi": %s, "bluetooth": %s, "dnd": %s, "battery": %s}\n' \
-        "$volume" "$muted" "$brightness" "$wifi" "$bluetooth" "$(json_bool "$(dnd_on && echo 1)")" "$battery"
+    printf '{"volume": %s, "muted": %s, "brightness": %s, "wifi": %s, "bluetooth": %s, "dnd": %s, "battery": %s, "perf": %s}\n' \
+        "$volume" "$muted" "$brightness" "$wifi" "$bluetooth" "$(json_bool "$(dnd_on && echo 1)")" "$battery" \
+        "$(json_bool "$([ -f "$PERF_ENV" ] && echo 1)")"
 }
 
 case "${1:-}" in
@@ -298,10 +303,35 @@ ABOUT
         esac
         if [ -n "$kcm" ]; then detach systemsettings "$kcm"; else detach systemsettings; fi
         ;;
+    perf)
+        if on_off "${2:-}"; then
+            mkdir -p "$(dirname "$PERF_ENV")"
+            printf '%s\n' '# Written by PixeliaOS (Quick menu > PERF OVERLAY). Delete to turn it off.' 'MANGOHUD=1' > "$PERF_ENV"
+            # Kyle's own MangoHud config wins; only write ours if there is none.
+            if [ ! -f "$MANGO_CONF" ]; then
+                mkdir -p "$(dirname "$MANGO_CONF")"
+                cat > "$MANGO_CONF" <<'MANGO'
+# Written by PixeliaOS (Quick menu > PERF OVERLAY). Edit freely; PixeliaOS
+# won't overwrite it.
+fps
+frametime
+cpu_stats
+gpu_stats
+ram
+position=top-left
+toggle_hud=Shift_R+F12
+# No overlay on the shell, the Godot editor, OBS or Steam's own windows.
+blacklist=godot,godot-bin,Godot_v4.7.2-stable_linux.x86_64,obs,steamwebhelper,steam
+MANGO
+            fi
+        else
+            rm -f "$PERF_ENV"
+        fi
+        ;;
     setup)
         detach konsole -e bash -lc 'pixelia-setup; echo; read -rp "Press Enter to close."'
         ;;
     *)
-        die "usage: pixelia-sys <status|volume|mute|brightness|wifi|bluetooth|dnd|screenshot|suspend|reboot|poweroff|version|update-check|update|rollback|audio|audio-output|audio-input|displays|network|about|settings|setup> [value]"
+        die "usage: pixelia-sys <status|volume|mute|brightness|wifi|bluetooth|dnd|screenshot|suspend|reboot|poweroff|version|update-check|update|rollback|audio|audio-output|audio-input|displays|network|about|settings|setup|perf> [value]"
         ;;
 esac

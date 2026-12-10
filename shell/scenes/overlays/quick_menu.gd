@@ -28,8 +28,8 @@ func _ready() -> void:
 	for t: String in App.toggles:
 		_build_toggle(t)
 	%Screenshot.pressed.connect(_screenshot)
-	%Perf.pressed.connect(func() -> void:
-		App.notify("PERF OVERLAY IS COMING SOON", false))
+	%Perf.toggle_mode = true
+	%Perf.toggled.connect(_set_perf)
 	# The shell is a fullscreen window on KDE, so closing it is returning to
 	# the desktop.
 	%Desktop.pressed.connect(get_tree().quit)
@@ -132,6 +132,10 @@ func _apply_status() -> void:
 			App.toggles[t] = on
 			b.set_pressed_no_signal(on)
 			_toggle_paint[t].call(on)
+	var perf: Variant = st.get("perf")
+	if perf != null:
+		%Perf.set_pressed_no_signal(perf)
+		_paint_perf(perf)
 	var battery: Variant = st.get("battery")
 	if battery is Dictionary:
 		%Label.text = String(battery["name"]).to_upper()
@@ -141,6 +145,24 @@ func _apply_status() -> void:
 		%Label.text = "P1 CONTROLLER"
 		%Battery.value = 0
 		%Level.text = "--"
+
+
+## PERF OVERLAY: MangoHud in games (pixelia-sys perf). Takes effect from the
+## next login, because Steam has to start with it.
+func _set_perf(on: bool) -> void:
+	_paint_perf(on)
+	HostSys.run(["perf", "on" if on else "off"], func(result: Dictionary) -> void:
+		if result["code"] != 0:
+			App.notify("COULD NOT SWITCH THE PERF OVERLAY")
+		elif on:
+			App.notify("PERF OVERLAY ON IN GAMES AFTER YOUR NEXT LOGIN · RIGHT SHIFT+F12 HIDES IT", false)
+		else:
+			App.notify("PERF OVERLAY OFF AFTER YOUR NEXT LOGIN", false)
+		HostSys.refresh_status())
+
+
+func _paint_perf(on: bool) -> void:
+	%Perf.text = "PERF OVERLAY: %s" % ("ON" if on else "OFF")
 
 
 ## Close the menu first so it isn't in the picture.
