@@ -1,0 +1,141 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/screens/style_check/style_check.gd" id="1_check"]
+
+[node name="StyleCheck" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_check")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 64
+theme_override_constants/margin_top = 53
+theme_override_constants/margin_right = 64
+theme_override_constants/margin_bottom = 40
+
+[node name="Rows" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 37
+
+[node name="Header" type="HBoxContainer" parent="Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="PixeliaLabel" type="Label" parent="Margin/Rows/Header"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "PIXELIA"
+
+[node name="OSLabel" type="Label" parent="Margin/Rows/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "OS"
+
+[node name="Subtitle" type="Label" parent="Margin/Rows/Header"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = " · FOUNDATION CHECK"
+
+[node name="Swatches" type="HBoxContainer" parent="Margin/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Type" type="VBoxContainer" parent="Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Heading" type="Label" parent="Margin/Rows/Type"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = "PROJECTS · LIBRARY"
+
+[node name="Body" type="Label" parent="Margin/Rows/Type"]
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+text = "2.5D action RPG · body and labels"
+
+[node name="Muted" type="Label" parent="Margin/Rows/Type"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Secondary text in MUTED"
+
+[node name="Accent" type="Label" parent="Margin/Rows/Type"]
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+text = "▶ CONTINUE  9:24 PM"
+
+[node name="Tip" type="Label" parent="Margin/Rows/Type"]
+layout_mode = 2
+theme_type_variation = &"TipLabel"
+text = "TIP: PRESS X (OR F) TO SWAP THE ACCENT COLOR"
+
+[node name="Buttons" type="HBoxContainer" parent="Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="PrimaryButton" type="Button" parent="Margin/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "PRIMARY"
+
+[node name="SecondaryButton" type="Button" parent="Margin/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+text = "SECONDARY"
+
+[node name="GoLiveButton" type="Button" parent="Margin/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+theme_type_variation = &"GoLiveButton"
+text = "● GO LIVE"
+
+[node name="MenuBox" type="PanelContainer" parent="Margin/Rows"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"MenuBox"
+
+[node name="Info" type="VBoxContainer" parent="Margin/Rows/MenuBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Margin/Rows/MenuBox/Info"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = "MENU BOX"
+
+[node name="AccentName" type="Label" parent="Margin/Rows/MenuBox/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+text = "ACCENT: CRYSTAL"
+
+[node name="LastInput" type="Label" parent="Margin/Rows/MenuBox/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+text = "LAST INPUT: (press something)"
+
+[node name="Spacer" type="Control" parent="Margin/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Hints" type="Label" parent="Margin/Rows"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+text = "Ⓐ SELECT  Ⓑ BACK  Ⓨ SEARCH  Ⓧ SWAP ACCENT  LB/RB TABS  ☰ QUICK MENU"
