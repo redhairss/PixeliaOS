@@ -16,17 +16,34 @@ die() { echo "pixelia-launch: $1" >&2; exit "${2:-1}"; }
 detach() { setsid -f "$@" >/dev/null 2>&1 < /dev/null; }
 have_flatpak() { flatpak info "$1" >/dev/null 2>&1; }
 
-# Is this game set up in Lutris? (Checks Lutris's game list without starting it.)
-have_lutris_game() {
+# Is this game ready in Lutris? Prints a short reason and fails if not:
+# not in Lutris, no executable set, or its files are missing (e.g. a game on
+# the Windows drive while that drive isn't mounted).
+check_lutris_game() {
     python3 - "$1" <<'PY'
-import sqlite3, sys
+import re, sqlite3, sys
 from pathlib import Path
-for db in [Path.home() / ".var/app/net.lutris.Lutris/data/lutris/pga.db",
-           Path.home() / ".local/share/lutris/pga.db"]:
-    if db.is_file():
-        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
-        if con.execute("SELECT 1 FROM games WHERE slug = ? AND installed = 1", (sys.argv[1],)).fetchone():
-            sys.exit(0)
+base = Path.home() / ".var/app/net.lutris.Lutris/data/lutris"
+for data in [base, Path.home() / ".local/share/lutris"]:
+    db = data / "pga.db"
+    if not db.is_file():
+        continue
+    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    row = con.execute("SELECT configpath FROM games WHERE slug = ? AND installed = 1", (sys.argv[1],)).fetchone()
+    if not row:
+        continue
+    cfg = data / "games" / f"{row[0]}.yml"
+    text = cfg.read_text() if cfg.is_file() else ""
+    m = re.search(r"^game:\n(?:  .*\n)*?  exe: *(.*)$", text, re.M)
+    exe = m.group(1).strip().strip("'\"") if m else ""
+    if not exe:
+        print("no executable set in Lutris")
+        sys.exit(1)
+    if exe.startswith("/") and not Path(exe).exists():
+        print("game files not found (is its drive mounted?)" if exe.startswith("/run/media/") else "game files not found")
+        sys.exit(1)
+    sys.exit(0)
+print("not set up in Lutris yet")
 sys.exit(1)
 PY
 }
@@ -51,7 +68,7 @@ case "$1" in
     lutris)
         [ -n "${2:-}" ] || die "lutris needs a game slug"
         have_flatpak net.lutris.Lutris || die "Lutris is not installed" 2
-        have_lutris_game "$2" || die "not set up in Lutris yet" 2
+        reason="$(check_lutris_game "$2")" || die "$reason" 2
         detach flatpak run net.lutris.Lutris "lutris:rungame/$2"
         ;;
     *)
