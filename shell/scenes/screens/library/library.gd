@@ -194,10 +194,20 @@ func _refresh_selection() -> void:
 
 
 func _focus_selected() -> void:
+	var target: Control = null
 	if _covers.has(App.selected_game_id):
-		_covers[App.selected_game_id].grab_focus()
+		target = _covers[App.selected_game_id]
 	elif _grid.get_child_count() > 0:
-		(_grid.get_child(0) as Control).grab_focus()
+		target = _grid.get_child(0)
+	if target == null:
+		return
+	target.grab_focus()
+	# The grid is laid out a frame later (new covers): scroll then.
+	await get_tree().process_frame
+	if is_instance_valid(target) and target.is_inside_tree():
+		# The cover's column, so its name under it shows too.
+		var col: Control = target.get_parent() if target.get_parent() != _grid else target
+		(%Scroll as ScrollContainer).ensure_control_visible(col)
 
 
 func _selected_game() -> Dictionary:
