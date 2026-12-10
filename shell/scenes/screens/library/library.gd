@@ -79,7 +79,7 @@ func _set_filter(f: String) -> void:
 	_focus_selected()
 
 
-## The games that pass the filter chip and the search box.
+## The games that pass the filter chip and the search box, favorites first.
 func _visible_games() -> Array[Dictionary]:
 	var query: String = _search.text.strip_edges().to_lower()
 	var out: Array[Dictionary] = []
@@ -89,7 +89,9 @@ func _visible_games() -> Array[Dictionary]:
 		if query != "" and not String(g["name"]).to_lower().contains(query):
 			continue
 		out.append(g)
-	return out
+	var favs: Array[Dictionary] = out.filter(func(g: Dictionary) -> bool: return App.favorites.has(g["id"]))
+	var rest: Array[Dictionary] = out.filter(func(g: Dictionary) -> bool: return not App.favorites.has(g["id"]))
+	return favs + rest
 
 
 func _rebuild_grid() -> void:
@@ -248,7 +250,8 @@ func _play_time(g: Dictionary) -> String:
 func _toggle_favorite() -> void:
 	var id: String = App.selected_game_id
 	App.set_favorite(id, not App.favorites.get(id, false))
-	_show_selected()
+	_rebuild_grid() # favorites move to the front
+	_focus_selected()
 
 
 ## OPTIONS: the selected game's extras in a pop-up menu.

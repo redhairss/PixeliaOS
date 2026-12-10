@@ -1,6 +1,7 @@
 extends Control
 ## Screen 3: Home. CONTINUE card (last project), STREAM card, PROJECTS row
-## and LIBRARY row. The STREAM card follows OBS (see Obs).
+## and LIBRARY row (Steam + favorites, see App.home_row). The STREAM card
+## follows OBS (see Obs).
 
 const TILE_SCENE: PackedScene = preload("res://scenes/components/tile.tscn")
 
@@ -55,7 +56,7 @@ func _fill_projects() -> void:
 
 
 func _fill_library() -> void:
-	for g: Dictionary in App.home_games:
+	for g: Dictionary in App.home_row():
 		var tile: Tile = TILE_SCENE.instantiate()
 		tile.title = g["name"]
 		tile.subtitle = g["sub"]

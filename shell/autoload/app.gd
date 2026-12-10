@@ -373,6 +373,24 @@ func set_itch_target(id: String, target: String) -> void:
 	save_settings()
 
 
+## Home's LIBRARY row: Steam (Big Picture) then up to 4 favorites, in
+## Library order. No favorites: the default row (home_games).
+func home_row() -> Array[Dictionary]:
+	load_steam_games()
+	var row: Array[Dictionary] = [home_games[0]]
+	for g: Dictionary in favorite_games():
+		if row.size() == 5:
+			break
+		var sub: String = {"STEAM": "Steam", "RETRODECK": "Emulators"}.get(g["kind"], "Lutris" if g["launch"][0] == "lutris" else "App")
+		row.append({"name": g["name"], "sub": sub, "launch": g["launch"]})
+	return row if row.size() > 1 else home_games
+
+
+## Library games marked favorite, in Library order.
+func favorite_games() -> Array[Dictionary]:
+	return library.filter(func(g: Dictionary) -> bool: return favorites.has(g["id"]))
+
+
 func set_favorite(id: String, on: bool) -> void:
 	if on:
 		favorites[id] = true
