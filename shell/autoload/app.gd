@@ -121,7 +121,17 @@ var projects: Array[Dictionary] = [
 		"folder": "~/Projects/Lanternbearers", "engine": "Godot 4.7.2",
 		"repo": "github.com/redhairss/lanternbearers", "branch": "main",
 		"online": "redhairss.itch.io/lanternbearers", "next": "Steam Next Fest, June 2027",
-		"itch": "redhairss/lanternbearers:linux",
+		"itch": "",
+		# The Godot project is a subfolder of the repo.
+		"godot": "~/Projects/Lanternbearers/2.5d-top-down-rpg",
+		# Ship checklist (community/browser_demo_ship_checklist.md): all three
+		# builds, versioned from project.godot's config/version.
+		"pushes": [
+			{"dir": "builds/windows", "target": "redhairss/lanternbearers:windows"},
+			{"dir": "builds/linux", "target": "redhairss/lanternbearers:linux"},
+			{"dir": "builds/web", "target": "redhairss/lanternbearers:html5"},
+		],
+		"version_file": "2.5d-top-down-rpg/project.godot",
 	},
 	{
 		"id": "grind", "name": "Grind Fest MMO", "genre": "2D MMO",
@@ -133,6 +143,9 @@ var projects: Array[Dictionary] = [
 		"itch": "",
 		# Playtest runs the launcher (its own Godot project), which patches and starts the game.
 		"playtest": "~/Projects/Grind Fest MMO/launcher",
+		# Only the launcher goes to itch: it updates the game itself.
+		# (launcher/export_presets.cfg exports to build/launcher/.)
+		"pushes": [{"dir": "build/launcher", "target": "redhairss/grindfestmmo:windows"}],
 	},
 	{
 		"id": "drift", "name": "The Drift", "genre": "Monster-part crafting",
@@ -621,7 +634,37 @@ func cover_texture(path: String, box: Vector2i) -> Texture2D:
 ## Folder Playtest runs: the project's "playtest" folder if it has one
 ## (Grind Fest starts through its launcher), else the project folder.
 func playtest_folder(p: Dictionary) -> String:
-	return p.get("playtest", p["folder"])
+	return p.get("playtest", godot_folder(p))
+
+
+## Where project.godot is: the project folder, or a subfolder of it.
+func godot_folder(p: Dictionary) -> String:
+	return p.get("godot", p["folder"])
+
+
+## What PUSH TO ITCH uploads: [{"dir" (in the project folder), "target"}].
+## Set ones (Lanternbearers, Grind Fest), else export/ to the itch page
+## typed in EDIT INFO, else none.
+func itch_pushes(p: Dictionary) -> Array[Dictionary]:
+	var set_pushes: Array[Dictionary] = []
+	set_pushes.assign(p.get("pushes", []))
+	if not set_pushes.is_empty():
+		return set_pushes
+	if p.get("itch", "") != "":
+		return [{"dir": "export", "target": p["itch"]}]
+	return set_pushes
+
+
+## The game's version for butler (config/version in the project's
+## version_file), or "" when it has none.
+func project_version(p: Dictionary) -> String:
+	if not p.has("version_file"):
+		return ""
+	var path: String = String(p["folder"]).replace("~", OS.get_environment("HOME")).path_join(p["version_file"])
+	var cfg := ConfigFile.new()
+	if cfg.load(path) != OK:
+		return ""
+	return String(cfg.get_value("application", "config/version", ""))
 
 
 func get_project(id: String) -> Dictionary:

@@ -5,7 +5,11 @@
 #   pixelia-dev playtest <folder>          run the project's main scene
 #   pixelia-dev claude   <folder>          open Claude Code in a terminal there
 #   pixelia-dev folder   <folder>          open the folder in the file manager
-#   pixelia-dev itch     <folder> <target> butler push <folder>/export <target>
+#   pixelia-dev itch     <folder> <version|-> <dir> <target> [<dir> <target>...]
+#                                          butler push each <folder>/<dir> to
+#                                          its user/game:channel, with
+#                                          --userversion unless "-", then
+#                                          butler status. In a terminal.
 #   pixelia-dev git      <folder>          JSON: {"branch", "dirty", "remote"}
 #                                          (branch "" = not a git repo)
 #   pixelia-dev new      <folder> <2d|3d>  make a new Godot 4.7 project there
@@ -108,16 +112,40 @@ case "$action" in
         detach xdg-open "$folder"
         ;;
     itch)
-        target="${3:-}"
-        [ -n "$target" ] || die "itch needs a target like user/game:linux"
-        # In a terminal so Kyle can watch the upload (and log in to butler the first time).
-        detach konsole --workdir "$folder" -e bash -lc "
+        version="${3:-}"
+        shift 3 || die "itch needs: <folder> <version|-> <dir> <target> ..."
+        [ $# -ge 2 ] && [ $(( $# % 2 )) -eq 0 ] || die "itch needs <dir> <target> pairs"
+        for ((i = 2; i <= $#; i += 2)); do
+            [[ "${!i}" =~ ^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+:[A-Za-z0-9._-]+$ ]] || die "bad itch target: ${!i}"
+        done
+        [[ "$version" =~ ^[A-Za-z0-9._+-]+$ ]] || die "bad version: $version"
+        # In a terminal so Kyle can watch the uploads. The values go in as
+        # arguments, never pasted into the script text.
+        detach konsole --workdir "$folder" -e bash -lc '
+            version="$1"; shift
             if ! command -v butler >/dev/null; then
-                echo 'butler is not installed. Get it from https://itch.io/docs/butler/'
-            else
-                butler push export '$target'
+                echo "butler is not installed. Run pixelia-setup, or get it from https://itch.io/docs/butler/"
+                echo; read -rp "Press Enter to close."; exit 1
             fi
-            echo; read -rp 'Press Enter to close.'"
+            pushed=0; skipped=0
+            while [ $# -ge 2 ]; do
+                dir="$1"; target="$2"; shift 2
+                echo "=== $dir  ->  $target"
+                if [ ! -d "$dir" ] || [ -z "$(ls -A "$dir" 2>/dev/null)" ]; then
+                    echo "    $dir is missing or empty. Export this build from Godot first. Skipped."
+                    skipped=$((skipped + 1)); echo; continue
+                fi
+                if [ "$version" = - ]; then butler push "$dir" "$target"
+                else butler push "$dir" "$target" --userversion "$version"; fi \
+                    && pushed=$((pushed + 1)) || skipped=$((skipped + 1))
+                echo
+            done
+            echo "Pushed $pushed, skipped or failed $skipped."
+            [ "$version" = - ] || echo "Version: $version"
+            echo; echo "itch.io processes new builds for a minute or two:"
+            butler status "${target%%:*}"
+            echo; read -rp "Press Enter to close."
+        ' pixelia-itch "$version" "$@"
         ;;
     git)
         python3 - "$folder" <<'GIT'

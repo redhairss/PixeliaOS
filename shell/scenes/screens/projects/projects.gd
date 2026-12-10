@@ -121,11 +121,13 @@ func _open_folder() -> void:
 	_dev("folder")
 
 
-## PUSH TO ITCH: butler uploads export/ to the project's itch.io page. The
-## first time, ask which page (saved per project).
+## PUSH TO ITCH: butler uploads the project's builds (App.itch_pushes) to
+## itch.io, after a confirm that lists them. With none set, ask which page
+## (saved per project) and push export/ there.
 func _push_itch() -> void:
 	var p: Dictionary = _project()
-	if p["itch"] == "":
+	var pushes: Array[Dictionary] = App.itch_pushes(p)
+	if pushes.is_empty():
 		var id: String = p["id"]
 		ChoiceMenu.open_over(self, "ITCH.IO PAGE", [
 			{"text": "SAVE AND PUSH", "action": _save_itch.bind(id, true)},
@@ -133,8 +135,27 @@ func _push_itch() -> void:
 		], "Type it as your itch name / game / channel, like redhairss/the-drift:linux. Butler uploads the project's export folder there.",
 			{"placeholder": "USER/GAME:CHANNEL", "validate": App.check_itch_target})
 		return
+	var version: String = App.project_version(p)
+	var lines: PackedStringArray = []
+	for push: Dictionary in pushes:
+		lines.append("%s  >  %s" % [push["dir"], push["target"]])
+	if version != "":
+		lines.append("VERSION %s (FROM PROJECT.GODOT)" % version)
+	var title: String = "PUSH %d BUILDS?" % pushes.size() if pushes.size() > 1 else "PUSH TO ITCH?"
+	ChoiceMenu.open_over(self, title, [
+		{"text": "PUSH", "action": _run_push.bind(p["id"])},
+		{"text": "CANCEL", "action": func() -> void: pass},
+	], "\n".join(lines) + "\nExport the builds from Godot first. Butler only uploads what changed.")
+
+
+func _run_push(id: String) -> void:
+	var p: Dictionary = App.get_project(id)
+	var version: String = App.project_version(p)
+	var args := PackedStringArray(["itch", p["folder"], version if version != "" else "-"])
+	for push: Dictionary in App.itch_pushes(p):
+		args.append_array([push["dir"], push["target"]])
 	App.notify("PUSHING %s TO ITCH.IO" % String(p["name"]).to_upper(), false)
-	Host.run("pixelia-dev", PackedStringArray(["itch", p["folder"], p["itch"]]))
+	Host.run("pixelia-dev", args)
 
 
 ## EDIT INFO: pick a detail, then type it (saved per project).
@@ -150,6 +171,8 @@ func _edit_info() -> void:
 	var p: Dictionary = _project()
 	var choices: Array[Dictionary] = []
 	for f: Array in INFO_FIELDS:
+		if f[0] == "itch" and p.has("pushes"):
+			continue # set for this project (see App.projects)
 		var current: String = p.get(f[0], "")
 		choices.append({"text": "%s: %s" % [f[1], current.to_upper() if current != "" else "[NOT SET]"], "action": _edit_field.bind(f)})
 	if App.is_custom_project(p["id"]):
@@ -193,4 +216,6 @@ func _save_itch(target: String, id: String, push: bool) -> void:
 
 ## Run a pixelia-dev action on the selected project's folder.
 func _dev(action: String) -> void:
-	Host.run("pixelia-dev", PackedStringArray([action, _project()["folder"]]))
+	var p: Dictionary = _project()
+	var folder: String = App.godot_folder(p) if action == "editor" else p["folder"]
+	Host.run("pixelia-dev", PackedStringArray([action, folder]))
