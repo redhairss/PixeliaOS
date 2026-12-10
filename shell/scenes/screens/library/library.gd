@@ -1,6 +1,7 @@
 extends Control
 ## Screen 4: Library. Filter chips (LB/RB), search (Y), cover grid and the
-## selected-game panel. Phase 1: mock games, Play just prints.
+## selected-game panel. Steam games come from pixelia-steam-list; Play runs
+## pixelia-launch.
 
 const FILTERS: Array[String] = ["ALL", "STEAM", "RETRODECK", "ADDED"]
 const LOGO: Texture2D = preload("res://assets/art/logo-crystal.png")
@@ -16,6 +17,7 @@ var _covers: Dictionary[String, Button] = {}
 
 
 func _ready() -> void:
+	App.load_steam_games()
 	%TopBar.tab_chosen.connect(App.go_to)
 	%TopBar.shoulders_switch_tabs = false
 	_build_chips()
@@ -117,7 +119,7 @@ func _make_cover(g: Dictionary) -> Control:
 	var cover := Button.new()
 	cover.theme_type_variation = &"Tile"
 	cover.custom_minimum_size = Vector2(0, 261)
-	cover.add_child(_cover_art(g, 1, 27))
+	cover.add_child(_cover_art(g, 1, 27, Vector2i(168, 252)))
 	cover.focus_entered.connect(_select.bind(g["id"]))
 	cover.pressed.connect(_play)
 	var name_label := Label.new()
@@ -131,9 +133,9 @@ func _make_cover(g: Dictionary) -> Control:
 	return col
 
 
-## Placeholder cover: tinted block, faded crystal logo, cover text.
-## Real Steam cover art comes in Phase 2.
-func _cover_art(g: Dictionary, logo_scale: int, text_size: int) -> Control:
+## Cover: Steam's cover art (scaled to fit `box`, shown 1:1) on the game's
+## tint, or a placeholder: faded crystal logo and cover text.
+func _cover_art(g: Dictionary, logo_scale: int, text_size: int, box: Vector2i) -> Control:
 	var art := ColorRect.new()
 	art.color = g["tint"]
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -142,6 +144,15 @@ func _cover_art(g: Dictionary, logo_scale: int, text_size: int) -> Control:
 	art.offset_top = 4
 	art.offset_right = -4
 	art.offset_bottom = -4
+	var tex: Texture2D = App.cover_texture(g.get("cover_path", ""), box)
+	if tex != null:
+		var img := TextureRect.new()
+		img.texture = tex
+		img.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		img.set_anchors_preset(Control.PRESET_FULL_RECT)
+		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		art.add_child(img)
+		return art
 	var center := VBoxContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	center.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -196,7 +207,7 @@ func _show_selected() -> void:
 	var art_host: Control = %SelArt
 	for child: Node in art_host.get_children():
 		child.queue_free()
-	var art: Control = _cover_art(g, 2, 32)
+	var art: Control = _cover_art(g, 2, 32, Vector2i(228, 342))
 	art.offset_left = 0
 	art.offset_top = 0
 	art.offset_right = 0
@@ -204,16 +215,31 @@ func _show_selected() -> void:
 	art_host.add_child(art)
 	%SelName.text = g["name"]
 	%SelSource.text = g["source"]
+	%Stats.text = "LAST PLAYED %s\nPLAY TIME %s" % [_last_played(g), _play_time(g)]
 	var fav: bool = App.favorites.get(g["id"], false)
 	_favorite.label = "FAVORITED" if fav else "FAVORITE"
 
 
 func _play() -> void:
 	var g: Dictionary = _selected_game()
-	if g["kind"] == "STEAM":
-		print("would run: steam steam://rungameid/<appid>  (", g["name"], ")")
-	else:
-		print("would run: launch ", g["name"], " (", g["source"], ")")
+	App.launch(g["launch"], g["name"])
+
+
+## "DEC 9, 2026", or [--] when unknown or never played.
+func _last_played(g: Dictionary) -> String:
+	var t: int = g.get("last_played", 0)
+	if t <= 0:
+		return "[--]"
+	var d: Dictionary = Time.get_datetime_dict_from_unix_time(t)
+	return "%s %d, %d" % [TopBar.MONTHS[d["month"] - 1], d["day"], d["year"]]
+
+
+## "13 H 24 MIN", or [--] when unknown.
+func _play_time(g: Dictionary) -> String:
+	if not g.has("playtime_min"):
+		return "[--]"
+	var m: int = g["playtime_min"]
+	return "%d MIN" % m if m < 60 else "%d H %d MIN" % [m / 60, m % 60]
 
 
 func _toggle_favorite() -> void:

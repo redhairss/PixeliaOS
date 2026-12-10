@@ -170,6 +170,7 @@ theme_override_font_sizes/font_size = 23
 text = "Emulators + ES-DE (Flatpak)"
 
 [node name="Stats" type="Label" parent="Layout/Margin/Main/Panel/Col/Body/Rows"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SystemLabel"
 theme_override_colors/font_color = Color(0.6627451, 0.6392157, 0.81960785, 1)

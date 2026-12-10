@@ -1,0 +1,136 @@
+#!/usr/bin/python3
+"""pixelia-steam-list: print the installed Steam games as JSON for the shell.
+
+Reads Steam's own files (no Steam API, works offline):
+  steamapps/libraryfolders.vdf  -> every library folder
+  appmanifest_<appid>.acf       -> installed apps (name, state, last played)
+  userdata/*/config/localconfig.vdf -> play time in minutes
+  appcache/librarycache/<appid>/ -> cover art (library_600x900.jpg)
+
+Output: [{"appid": "431730", "name": "Aseprite", "last_played": 1796865814,
+          "playtime_min": 120, "cover": "/home/.../library_600x900.jpg"}, ...]
+sorted by last played, newest first. Steam's tools (Proton, runtimes) are left out.
+"""
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+STEAM_DIRS = [
+    Path.home() / ".local/share/Steam",
+    Path.home() / ".steam/steam",
+    Path.home() / ".var/app/com.valvesoftware.Steam/.local/share/Steam",
+]
+# Installed apps that aren't games.
+NOT_GAMES = re.compile(r"^(Proton|Steam Linux Runtime|Steamworks Common Redistributables|SteamVR)", re.I)
+COVER_NAMES = ["library_600x900.jpg", "library_600x900.png", "library_capsule.jpg", "header.jpg"]
+
+TOKEN = re.compile(r'"((?:[^"\\]|\\.)*)"|([{}])')
+
+
+def parse_vdf(text):
+    """Parse Valve's KeyValues text format into nested dicts."""
+    root, stack, key = {}, [], None
+    node = root
+    for m in TOKEN.finditer(text):
+        string, brace = m.group(1), m.group(2)
+        if brace == "{":
+            child = {}
+            node[key] = child
+            stack.append(node)
+            node, key = child, None
+        elif brace == "}":
+            node = stack.pop() if stack else root
+        elif key is None:
+            key = string
+        else:
+            node[key] = string.replace('\\\\', '\\')
+            key = None
+    return root
+
+
+def read_vdf(path):
+    try:
+        return parse_vdf(path.read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        return {}
+
+
+def find_steam():
+    for d in STEAM_DIRS:
+        if (d / "steamapps").is_dir():
+            return d.resolve()
+    return None
+
+
+def lower_keys(d):
+    return {k.lower(): v for k, v in d.items()} if isinstance(d, dict) else {}
+
+
+def playtimes(steam):
+    """appid -> minutes played, from every Steam user on this PC."""
+    out = {}
+    for cfg in (steam / "userdata").glob("*/config/localconfig.vdf"):
+        node = read_vdf(cfg)
+        for key in ["UserLocalConfigStore", "Software", "Valve", "Steam"]:
+            node = lower_keys(node).get(key.lower(), {})
+        apps = lower_keys(node).get("apps", {})
+        for appid, info in apps.items():
+            try:
+                out[appid] = max(out.get(appid, 0), int(lower_keys(info).get("playtime", 0)))
+            except (ValueError, AttributeError):
+                pass
+    return out
+
+
+def find_cover(steam, appid):
+    base = steam / "appcache/librarycache" / appid
+    if not base.is_dir():
+        return ""
+    for name in COVER_NAMES:
+        hits = [base / name] + sorted(base.glob(f"*/{name}"))
+        for hit in hits:
+            if hit.is_file():
+                return str(hit)
+    return ""
+
+
+def main():
+    steam = find_steam()
+    if steam is None:
+        print("[]")
+        return 0
+    libraries = {steam}
+    folders = lower_keys(read_vdf(steam / "steamapps/libraryfolders.vdf")).get("libraryfolders", {})
+    for entry in folders.values():
+        path = lower_keys(entry).get("path") if isinstance(entry, dict) else None
+        if path:
+            libraries.add(Path(path))
+
+    minutes = playtimes(steam)
+    games = {}
+    for lib in libraries:
+        for acf in (lib / "steamapps").glob("appmanifest_*.acf"):
+            state = lower_keys(read_vdf(acf).get("AppState", {}))
+            appid, name = state.get("appid", ""), state.get("name", "")
+            if not appid or not name or NOT_GAMES.match(name):
+                continue
+            # StateFlags bit 4 = fully installed.
+            if not int(state.get("stateflags", "0")) & 4:
+                continue
+            games[appid] = {
+                "appid": appid,
+                "name": name,
+                "last_played": int(state.get("lastplayed", "0") or 0),
+                "playtime_min": minutes.get(appid, 0),
+                "cover": find_cover(steam, appid),
+            }
+    out = sorted(games.values(), key=lambda g: (-g["last_played"], g["name"].lower()))
+    json.dump(out, sys.stdout, indent=1)
+    print()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

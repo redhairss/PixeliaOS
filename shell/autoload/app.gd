@@ -7,6 +7,8 @@ signal screen_changed(screen: StringName)
 signal wallpaper_changed(id: String)
 signal live_changed(live: bool)
 signal cursor_size_changed(large: bool)
+## A short message for the player (Main shows it above the hint bar).
+signal notice(text: String, warning: bool)
 
 # ---- Palette (see CLAUDE.md) --------------------------------------------
 const NIGHT := Color("#0B0A1A")
@@ -121,28 +123,28 @@ var projects: Array[Dictionary] = [
 	},
 ]
 
-## Home screen LIBRARY row.
+## Home screen LIBRARY row. "launch" = pixelia-launch arguments.
 var home_games: Array[Dictionary] = [
-	{"name": "Steam", "sub": "Big Picture", "launch": "steam steam://open/bigpicture"},
-	{"name": "CatsEyeXI", "sub": "FFXI server", "launch": "[CatsEyeXI launcher]"},
-	{"name": "OSRS", "sub": "RuneLite", "launch": "flatpak run net.runelite.RuneLite"},
-	{"name": "City of Heroes", "sub": "Homecoming", "launch": "[Homecoming launcher]"},
-	{"name": "Emulators", "sub": "Retro collection", "launch": "flatpak run net.retrodeck.retrodeck"},
+	{"name": "Steam", "sub": "Big Picture", "launch": ["steam-bigpicture"]},
+	{"name": "CatsEyeXI", "sub": "FFXI server", "launch": ["lutris", "catseyexi"]},
+	{"name": "OSRS", "sub": "RuneLite", "launch": ["flatpak", "net.runelite.RuneLite"]},
+	{"name": "City of Heroes", "sub": "Homecoming", "launch": ["lutris", "city-of-heroes"]},
+	{"name": "Emulators", "sub": "Retro collection", "launch": ["flatpak", "net.retrodeck.retrodeck"]},
 ]
 
 ## Library screen grid. kind is the filter: STEAM, RETRODECK or ADDED.
+## "launch" = pixelia-launch arguments. Steam games are added by load_steam_games().
 var library: Array[Dictionary] = [
-	{"id": "retrodeck", "name": "RetroDECK", "cover": "RETRO", "source": "Emulators + ES-DE (Flatpak)", "kind": "RETRODECK", "tint": Color("#2B1F55")},
-	{"id": "runelite", "name": "RuneLite (OSRS)", "cover": "RUNELITE", "source": "Added app (Flatpak)", "kind": "ADDED", "tint": Color("#1F3A2E")},
-	{"id": "s1", "name": "[Steam game]", "cover": "[COVER ART]", "source": "Steam", "kind": "STEAM", "tint": Color("#1A2440")},
-	{"id": "s2", "name": "[Steam game]", "cover": "[COVER ART]", "source": "Steam", "kind": "STEAM", "tint": Color("#3A1F2E")},
-	{"id": "s3", "name": "[Steam game]", "cover": "[COVER ART]", "source": "Steam", "kind": "STEAM", "tint": Color("#1F3340")},
-	{"id": "s4", "name": "[Steam game]", "cover": "[COVER ART]", "source": "Steam", "kind": "STEAM", "tint": Color("#33301A")},
-	{"id": "s5", "name": "[Steam game]", "cover": "[COVER ART]", "source": "Steam", "kind": "STEAM", "tint": Color("#241A40")},
-	{"id": "s6", "name": "[Steam game]", "cover": "[COVER ART]", "source": "Steam", "kind": "STEAM", "tint": Color("#1A3A38")},
-	{"id": "s7", "name": "[Steam game]", "cover": "[COVER ART]", "source": "Steam", "kind": "STEAM", "tint": Color("#40261A")},
-	{"id": "s8", "name": "[Steam game]", "cover": "[COVER ART]", "source": "Steam", "kind": "STEAM", "tint": Color("#1F2A1A")},
+	{"id": "retrodeck", "name": "RetroDECK", "cover": "RETRO", "source": "Emulators + ES-DE (Flatpak)", "kind": "RETRODECK", "tint": Color("#2B1F55"), "launch": ["flatpak", "net.retrodeck.retrodeck"]},
+	{"id": "runelite", "name": "RuneLite (OSRS)", "cover": "RUNELITE", "source": "Added app (Flatpak)", "kind": "ADDED", "tint": Color("#1F3A2E"), "launch": ["flatpak", "net.runelite.RuneLite"]},
 ]
+## Tints behind Steam covers (and their placeholders), in turn.
+const STEAM_TINTS: Array[Color] = [
+	Color("#1A2440"), Color("#3A1F2E"), Color("#1F3340"), Color("#33301A"),
+	Color("#241A40"), Color("#1A3A38"), Color("#40261A"), Color("#1F2A1A"),
+]
+var steam_loaded: bool = false
+var _cover_cache: Dictionary[String, Texture2D] = {}
 
 ## Library game ids marked ★ favorite.
 var favorites: Dictionary[String, bool] = {}
@@ -180,6 +182,61 @@ func go_to(screen: StringName) -> void:
 		return
 	current_screen = screen
 	screen_changed.emit(screen)
+
+
+## Read the installed Steam games (pixelia-steam-list) into `library`, once
+## per session unless `force`.
+func load_steam_games(force: bool = false) -> void:
+	if steam_loaded and not force:
+		return
+	steam_loaded = true
+	library = library.filter(func(g: Dictionary) -> bool: return g["kind"] != "STEAM")
+	var parsed: Variant = JSON.parse_string(Host.query("pixelia-steam-list"))
+	if not parsed is Array:
+		notify("COULD NOT READ THE STEAM LIBRARY")
+		return
+	var i: int = 0
+	for s: Dictionary in parsed:
+		library.append({
+			"id": "steam_" + String(s["appid"]), "name": s["name"], "cover": String(s["name"]).to_upper(),
+			"source": "Steam", "kind": "STEAM", "tint": STEAM_TINTS[i % STEAM_TINTS.size()],
+			"launch": ["steam", s["appid"]], "cover_path": s["cover"],
+			"last_played": int(s["last_played"]), "playtime_min": int(s["playtime_min"]),
+		})
+		i += 1
+
+
+## Start a game or app with pixelia-launch and tell the player how it went.
+func launch(args: Array, title: String) -> void:
+	var result: Dictionary = Host.execute("pixelia-launch", PackedStringArray(args))
+	if result["code"] == 0:
+		notify("STARTING %s" % title.to_upper(), false)
+	elif result["code"] == 2:
+		notify("%s: %s" % [title.to_upper(), String(result["output"]).trim_prefix("pixelia-launch: ").to_upper()])
+	else:
+		notify("COULD NOT START %s" % title.to_upper())
+		push_warning("launch failed: %s" % result["output"])
+
+
+func notify(text: String, warning: bool = true) -> void:
+	print("Notice: ", text)
+	notice.emit(text, warning)
+
+
+## Cover art from disk, scaled down once (smoothly, it's not pixel art) to fit
+## `box`, then shown 1:1. Cached. null if the file can't be read.
+func cover_texture(path: String, box: Vector2i) -> Texture2D:
+	var key: String = "%s@%dx%d" % [path, box.x, box.y]
+	if _cover_cache.has(key):
+		return _cover_cache[key]
+	var img := Image.load_from_file(path) if path != "" else null
+	if img == null or img.is_empty():
+		return null
+	var scale: float = minf(float(box.x) / img.get_width(), float(box.y) / img.get_height())
+	img.resize(maxi(1, roundi(img.get_width() * scale)), maxi(1, roundi(img.get_height() * scale)), Image.INTERPOLATE_LANCZOS)
+	var tex := ImageTexture.create_from_image(img)
+	_cover_cache[key] = tex
+	return tex
 
 
 ## Folder Playtest runs: the project's "playtest" folder if it has one

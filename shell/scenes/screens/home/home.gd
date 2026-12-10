@@ -60,7 +60,7 @@ func _fill_library() -> void:
 		tile.custom_minimum_size = Vector2(0, 117)
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tile.size_flags_stretch_ratio = 1.0
-		tile.pressed.connect(_would_run.bind(g["launch"]))
+		tile.pressed.connect(App.launch.bind(g["launch"], g["name"]))
 		_library_row.add_child(tile)
 	var add := Button.new()
 	add.theme_type_variation = &"AddTile"

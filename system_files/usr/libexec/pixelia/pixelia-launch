@@ -1,0 +1,60 @@
+#!/bin/bash
+# pixelia-launch: start a game or app for the shell's Library and Home.
+#
+#   pixelia-launch steam <appid>        a Steam game (steam://rungameid)
+#   pixelia-launch steam-bigpicture     Steam in Big Picture
+#   pixelia-launch flatpak <app-id>     a Flatpak app (RetroDECK, RuneLite, ...)
+#   pixelia-launch lutris <game-slug>   a Lutris game (FFXI/CatsEyeXI, City of Heroes, ...)
+#
+# Starts it detached and returns right away. Exit code 2 = not installed
+# with a short message on stderr ("not installed"), which the shell shows
+# after the game's name.
+
+set -euo pipefail
+
+die() { echo "pixelia-launch: $1" >&2; exit "${2:-1}"; }
+detach() { setsid -f "$@" >/dev/null 2>&1 < /dev/null; }
+have_flatpak() { flatpak info "$1" >/dev/null 2>&1; }
+
+# Is this game set up in Lutris? (Checks Lutris's game list without starting it.)
+have_lutris_game() {
+    python3 - "$1" <<'PY'
+import sqlite3, sys
+from pathlib import Path
+for db in [Path.home() / ".var/app/net.lutris.Lutris/data/lutris/pga.db",
+           Path.home() / ".local/share/lutris/pga.db"]:
+    if db.is_file():
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        if con.execute("SELECT 1 FROM games WHERE slug = ? AND installed = 1", (sys.argv[1],)).fetchone():
+            sys.exit(0)
+sys.exit(1)
+PY
+}
+
+[ $# -ge 1 ] || die "usage: pixelia-launch <steam|steam-bigpicture|flatpak|lutris> [id]"
+
+case "$1" in
+    steam)
+        [ -n "${2:-}" ] || die "steam needs an appid"
+        command -v steam >/dev/null || die "Steam is not installed" 2
+        detach steam "steam://rungameid/$2"
+        ;;
+    steam-bigpicture)
+        command -v steam >/dev/null || die "Steam is not installed" 2
+        detach steam "steam://open/bigpicture"
+        ;;
+    flatpak)
+        [ -n "${2:-}" ] || die "flatpak needs an app id"
+        have_flatpak "$2" || die "not installed (Flatpak $2)" 2
+        detach flatpak run "$2"
+        ;;
+    lutris)
+        [ -n "${2:-}" ] || die "lutris needs a game slug"
+        have_flatpak net.lutris.Lutris || die "Lutris is not installed" 2
+        have_lutris_game "$2" || die "not set up in Lutris yet" 2
+        detach flatpak run net.lutris.Lutris "lutris:rungame/$2"
+        ;;
+    *)
+        die "unknown kind: $1"
+        ;;
+esac

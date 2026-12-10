@@ -33,13 +33,22 @@ func run(script: String, args: PackedStringArray = []) -> int:
 ## Run a helper, wait for it and return what it printed ("" on failure).
 ## Blocks: use only for quick queries (pixelia-stats, pixelia-steam-list).
 func query(script: String, args: PackedStringArray = []) -> String:
+	var result: Dictionary = execute(script, args)
+	if result["code"] != 0:
+		push_warning("Host: %s exited with %d: %s" % [script, result["code"], result["output"]])
+		return ""
+	return result["output"]
+
+
+## Run a helper, wait for it, and return {"code": exit code, "output": text}.
+## Output includes stderr. Blocks: only for helpers that return quickly
+## (pixelia-launch detaches the game and exits at once).
+func execute(script: String, args: PackedStringArray = []) -> Dictionary:
 	var cmd: PackedStringArray = _command(script, args)
+	print("Host execute: ", " ".join(cmd))
 	var output: Array = []
 	var code: int = OS.execute(cmd[0], cmd.slice(1), output, true)
-	if code != 0:
-		push_warning("Host: %s exited with %d: %s" % [script, code, "".join(output).strip_edges()])
-		return ""
-	return "".join(output)
+	return {"code": code, "output": "".join(output).strip_edges()}
 
 
 ## Full command line for a helper, wrapped for the sandbox when needed.
