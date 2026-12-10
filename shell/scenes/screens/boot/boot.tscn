@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/screens/boot/boot.gd" id="1_boot"]
+[ext_resource type="PackedScene" path="res://scenes/components/wordmark.tscn" id="2_wm"]
+[ext_resource type="Script" path="res://scenes/components/block_meter.gd" id="3_meter"]
+[ext_resource type="Script" path="res://theme/pixel_box.gd" id="4_box"]
+[ext_resource type="Script" path="res://scenes/components/scanlines.gd" id="5_scan"]
+[ext_resource type="Texture2D" path="res://assets/art/logo-crystal.png" id="6_logo"]
+
+[sub_resource type="StyleBox" id="BarBox"]
+content_margin_left = 11.0
+content_margin_top = 11.0
+content_margin_right = 11.0
+content_margin_bottom = 11.0
+script = ExtResource("4_box")
+shadow_offset = Vector2i(0, 0)
+
+[node name="Boot" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_boot")
+
+[node name="Center" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 37
+alignment = 1
+
+[node name="Logo" type="TextureRect" parent="Center"]
+custom_minimum_size = Vector2(200, 220)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("6_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Wordmark" parent="Center" instance=ExtResource("2_wm")]
+layout_mode = 2
+size_flags_horizontal = 4
+label_variation = &"BootTitle"
+show_logo = false
+
+[node name="Loading" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 19
+
+[node name="BarBox" type="PanelContainer" parent="Center/Loading"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("BarBox")
+
+[node name="LoadBar" type="Control" parent="Center/Loading/BarBox"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3_meter")
+block_count = 20
+value = 0
+block_size = Vector2i(29, 29)
+gap = 8
+
+[node name="Status" type="HBoxContainer" parent="Center/Loading"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 0
+
+[node name="Text" type="Label" parent="Center/Loading/Status"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 29
+text = "Loading save data"
+
+[node name="Cursor" type="Label" parent="Center/Loading/Status"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 29
+text = "_"
+
+[node name="TipGap" type="Control" parent="Center"]
+layout_mode = 2
+
+[node name="Tip" type="HBoxContainer" parent="Center"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 13
+
+[node name="Tag" type="Label" parent="Center/Tip"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_colors/font_color = Color(1, 0.6392157, 0.23921569, 1)
+theme_override_font_sizes/font_size = 27
+text = "TIP"
+
+[node name="Text" type="Label" parent="Center/Tip"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 27
+text = "Hold SELECT while booting to jump straight into Dev mode."
+
+[node name="Checks" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 64.0
+offset_top = -53.0
+offset_right = 64.0
+offset_bottom = -53.0
+grow_vertical = 0
+theme_override_constants/separation = 0
+
+[node name="Version" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = -53.0
+offset_right = -64.0
+offset_bottom = -53.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"SystemLabel"
+theme_override_font_sizes/font_size = 32
+text = "PixeliaOS v0.1"
+
+[node name="Scanlines" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_scan")
+
+[node name="StepTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+
+[node name="BlinkTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 0.5
+autostart = true

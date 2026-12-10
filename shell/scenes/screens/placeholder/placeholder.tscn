@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/screens/placeholder/placeholder.gd" id="1_ph"]
+[ext_resource type="PackedScene" path="res://scenes/components/top_bar.tscn" id="2_top"]
+[ext_resource type="PackedScene" path="res://scenes/components/hint_bar.tscn" id="3_hint"]
+
+[node name="Placeholder" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ph")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TopBar" parent="Layout" instance=ExtResource("2_top")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Center" type="CenterContainer" parent="Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Box" type="PanelContainer" parent="Layout/Center"]
+layout_mode = 2
+theme_type_variation = &"MenuBox"
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Center/Box"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Heading" type="Label" parent="Layout/Center/Box/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "SCREEN"
+
+[node name="Note" type="Label" parent="Layout/Center/Box/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+text = "COMING IN STEP 4"
+
+[node name="BackButton" type="Button" parent="Layout/Center/Box/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 69)
+layout_mode = 2
+text = "BACK TO TITLE"
+
+[node name="HintBar" parent="Layout" instance=ExtResource("3_hint")]
+layout_mode = 2
+hints = PackedStringArray("a:SELECT", "b:BACK", "menu:QUICK MENU")

@@ -1,0 +1,169 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/screens/title/title.gd" id="1_title"]
+[ext_resource type="Texture2D" path="res://assets/art/title-lantern-cliff.jpg" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/components/wordmark.tscn" id="3_wm"]
+[ext_resource type="Script" path="res://theme/pixel_box.gd" id="4_box"]
+[ext_resource type="Script" path="res://scenes/components/pixel_glyph.gd" id="5_glyph"]
+
+[sub_resource type="StyleBox" id="Ring"]
+script = ExtResource("4_box")
+bg_color = Color(0, 0, 0, 0)
+border_color = Color(0.019607844, 0.015686275, 0.050980393, 1)
+shadow_offset = Vector2i(11, 11)
+
+[sub_resource type="StyleBox" id="Box"]
+content_margin_left = 32.0
+content_margin_top = 27.0
+content_margin_right = 32.0
+content_margin_bottom = 27.0
+script = ExtResource("4_box")
+bg_color = Color(0.07058824, 0.0627451, 0.16470589, 0.94)
+shadow_offset = Vector2i(0, 0)
+
+[node name="Title" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_title")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+stretch_mode = 3
+
+[node name="Top" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 96.0
+grow_horizontal = 2
+theme_override_constants/separation = 37
+
+[node name="Wordmark" parent="Top" instance=ExtResource("3_wm")]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 32
+logo_scale = 3
+label_variation = &"HeroTitle"
+
+[node name="PressStart" type="Label" parent="Top"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PressStartLabel"
+text = "PRESS START"
+horizontal_alignment = 1
+
+[node name="Menu" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(693, 0)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -853.0
+offset_top = -117.0
+offset_right = -160.0
+offset_bottom = -117.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("Ring")
+
+[node name="Inner" type="PanelContainer" parent="Menu"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Box")
+
+[node name="Options" type="VBoxContainer" parent="Menu/Inner"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Heading" type="MarginContainer" parent="Menu/Inner/Options"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_bottom = 8
+
+[node name="Label" type="Label" parent="Menu/Inner/Options/Heading"]
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+theme_override_colors/font_color = Color(0.6627451, 0.6392157, 0.81960785, 1)
+theme_override_font_sizes/font_size = 32
+text = "SELECT MODE"
+
+[node name="Hints" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -53.0
+offset_top = -48.0
+offset_right = -53.0
+offset_bottom = -48.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_constants/separation = 10
+
+[node name="A" type="Control" parent="Hints"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("5_glyph")
+glyph = &"a"
+
+[node name="Confirm" type="Label" parent="Hints"]
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+theme_override_colors/font_color = Color(0.92941177, 0.9137255, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.019607844, 0.015686275, 0.050980393, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 29
+text = "CONFIRM"
+
+[node name="Play" type="Control" parent="Hints"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("5_glyph")
+glyph = &"play"
+pixel_scale = 2
+
+[node name="Dot" type="Label" parent="Hints"]
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+theme_override_colors/font_shadow_color = Color(0.019607844, 0.015686275, 0.050980393, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 29
+text = " · "
+
+[node name="UpDown" type="Control" parent="Hints"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("5_glyph")
+glyph = &"updown"
+color = Color(0.7882353, 0.7647059, 0.93333334, 1)
+
+[node name="Choose" type="Label" parent="Hints"]
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+theme_override_colors/font_shadow_color = Color(0.019607844, 0.015686275, 0.050980393, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 29
+text = "CHOOSE"
+
+[node name="BlinkTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 0.6
+autostart = true

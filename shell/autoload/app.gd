@@ -37,9 +37,16 @@ const THEME: Theme = preload("res://theme/pixelia_theme.tres")
 
 ## Screens Main can show. Name -> scene path.
 const SCREENS: Dictionary[StringName, String] = {
-	&"style_check": "res://scenes/screens/style_check/style_check.tscn",
+	&"boot": "res://scenes/screens/boot/boot.tscn",
+	&"title": "res://scenes/screens/title/title.tscn",
+	&"home": "res://scenes/screens/placeholder/placeholder.tscn",
+	&"library": "res://scenes/screens/placeholder/placeholder.tscn",
+	&"projects": "res://scenes/screens/placeholder/placeholder.tscn",
+	&"stream": "res://scenes/screens/placeholder/placeholder.tscn",
+	&"config": "res://scenes/screens/placeholder/placeholder.tscn",
+	&"style_check": "res://scenes/screens/style_check/style_check.tscn", ## F12 while building.
 }
-const FIRST_SCREEN: StringName = &"style_check"
+const FIRST_SCREEN: StringName = &"boot"
 
 ## Changing this recolors every screen (the Theme is shared).
 var accent: Color = CRYSTAL:
@@ -146,7 +153,8 @@ func _apply_accent() -> void:
 			if box is PixelBox:
 				var pb: PixelBox = box
 				if pb.accent_fill:
-					pb.bg_color = accent
+					# Keep the box's own alpha (the mode menu's 10% wash).
+					pb.bg_color = Color(accent, pb.bg_color.a)
 				if pb.accent_border:
 					pb.border_color = accent
 	for pair: Array in ACCENT_COLOR_ITEMS:

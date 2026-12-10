@@ -8,6 +8,11 @@ extends HBoxContainer
 	set(value):
 		logo_scale = value
 		_refresh()
+## Hide the logo (Boot shows a big one above the text instead).
+@export var show_logo: bool = true:
+	set(value):
+		show_logo = value
+		_refresh()
 ## Label type variation for the text (WordmarkLabel, TitleLabel, ...).
 @export var label_variation: StringName = &"WordmarkLabel":
 	set(value):
@@ -26,6 +31,7 @@ func _refresh() -> void:
 	if not is_node_ready():
 		return
 	%Logo.custom_minimum_size = Vector2(40, 44) * logo_scale
+	%Logo.visible = show_logo
 	%Pixelia.theme_type_variation = label_variation
 	%OS.theme_type_variation = label_variation
 
