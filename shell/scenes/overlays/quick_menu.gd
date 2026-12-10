@@ -7,9 +7,6 @@ extends Control
 
 ## Toggle name -> key in HostSys.status and pixelia-sys command.
 const TOGGLE_KEYS: Dictionary[String, String] = {"WI-FI": "wifi", "BLUETOOTH": "bluetooth", "DND": "dnd"}
-## Seconds to wait after the last +/- press before sending it (monitor
-## brightness over DDC/CI is slow, so taps are sent as one change).
-const SEND_DELAY: float = 0.3
 ## Seconds a power button stays armed ("PRESS AGAIN").
 const CONFIRM_TIME: float = 3.0
 
@@ -19,21 +16,22 @@ var screen_host: Control
 var _return_focus: Control
 var _toggle_buttons: Dictionary[String, Button] = {}
 var _toggle_paint: Dictionary[String, Callable] = {}
-var _meter_update: Dictionary[String, Callable] = {}
-var _send_timers: Dictionary[String, Timer] = {}
 
 
 func _ready() -> void:
 	visible = false
-	_build_meter("VOLUME", "volume")
-	_build_meter("BRIGHTNESS", "brightness")
+	for pair: Array in [["volume", "VOLUME"], ["brightness", "BRIGHTNESS"]]:
+		var meter := SysMeter.new()
+		meter.key = pair[0]
+		meter.title = pair[1]
+		%Meters.add_child(meter)
 	for t: String in App.toggles:
 		_build_toggle(t)
 	%Screenshot.pressed.connect(_screenshot)
 	%Perf.pressed.connect(func() -> void:
-		App.notify("PERF OVERLAY COMES WITH GAMING MODE (PHASE 3)", false))
-	# Phase 2: the shell is a window on the KDE desktop, so closing it is
-	# returning to the desktop. Phase 3 switches sessions instead.
+		App.notify("PERF OVERLAY IS COMING SOON", false))
+	# The shell is a fullscreen window on KDE, so closing it is returning to
+	# the desktop.
 	%Desktop.pressed.connect(get_tree().quit)
 	_confirm_press(%Sleep, "suspend")
 	_confirm_press(%Restart, "reboot")
@@ -62,7 +60,7 @@ func open() -> void:
 	_update_clock()
 	HostSys.refresh_status()
 	visible = true
-	(%Meters.get_child(0).find_child("Down", true, false) as Button).grab_focus()
+	(%Meters.get_child(0) as SysMeter).down_button.grab_focus()
 
 
 func close() -> void:
@@ -78,66 +76,6 @@ func _update_clock() -> void:
 	var t: Dictionary = Time.get_datetime_dict_from_system()
 	var hour: int = t["hour"] % 12
 	%Clock.text = "%d:%02d %s" % [12 if hour == 0 else hour, t["minute"], "PM" if t["hour"] >= 12 else "AM"]
-
-
-## VOLUME / BRIGHTNESS: name and percent, then [-] blocks [+].
-## `key` is the App property it changes (out of 14 blocks).
-func _build_meter(title: String, key: String) -> void:
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 11)
-	var head := HBoxContainer.new()
-	var name_label := Label.new()
-	name_label.theme_type_variation = &"SystemLabel"
-	name_label.add_theme_font_size_override("font_size", 29)
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_label.text = title
-	var pct := Label.new()
-	pct.theme_type_variation = &"SystemLabel"
-	pct.add_theme_color_override("font_color", App.TEXT)
-	pct.add_theme_font_size_override("font_size", 29)
-	head.add_child(name_label)
-	head.add_child(pct)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 13)
-	var meter := BlockMeter.new()
-	meter.block_count = 14
-	meter.block_size = Vector2i(19, 37)
-	meter.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var update := func() -> void:
-		meter.value = App.get(key)
-		pct.text = "%d%%" % roundi(App.get(key) / 14.0 * 100.0)
-	_meter_update[key] = update
-	var timer := Timer.new()
-	timer.one_shot = true
-	timer.wait_time = SEND_DELAY
-	timer.timeout.connect(func() -> void:
-		HostSys.run([key, str(roundi(App.get(key) / 14.0 * 100.0))]))
-	col.add_child(timer)
-	_send_timers[key] = timer
-	var change := func(step: int) -> void:
-		App.set(key, clampi(App.get(key) + step, 0, 14))
-		update.call()
-		timer.start()
-	var down := _square_button("-")
-	down.name = "Down"
-	down.pressed.connect(change.bind(-1))
-	var up := _square_button("+")
-	up.pressed.connect(change.bind(1))
-	update.call()
-	row.add_child(down)
-	row.add_child(meter)
-	row.add_child(up)
-	col.add_child(head)
-	col.add_child(row)
-	%Meters.add_child(col)
-
-
-func _square_button(text: String) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(59, 59)
-	b.add_theme_font_override("font", load("res://theme/fonts/pixelify_700.tres"))
-	return b
 
 
 ## WI-FI / BLUETOOTH / DND: name over ON/OFF; filled with the accent when on.
@@ -182,15 +120,10 @@ func _build_toggle(t: String) -> void:
 	_toggle_paint[t] = paint
 
 
-## Show the real values from pixelia-sys status. A meter the player is
-## changing right now keeps their value.
+## Show the real toggles and battery from pixelia-sys status (the meters
+## update themselves).
 func _apply_status() -> void:
 	var st: Dictionary = HostSys.status
-	for key: String in ["volume", "brightness"]:
-		var pct: Variant = st.get(key)
-		if pct != null and _send_timers[key].is_stopped():
-			App.set(key, roundi(float(pct) / 100.0 * 14.0))
-			_meter_update[key].call()
 	for t: String in TOGGLE_KEYS:
 		var on: Variant = st.get(TOGGLE_KEYS[t])
 		var b: Button = _toggle_buttons[t]

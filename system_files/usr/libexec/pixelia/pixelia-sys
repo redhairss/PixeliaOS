@@ -16,6 +16,17 @@
 #   pixelia-sys update-check           JSON: {"available": bool, "text": "..."}
 #   pixelia-sys update                 runs the update in a terminal window
 #   pixelia-sys rollback               asks, then rolls back in a terminal window
+#   pixelia-sys audio                  JSON: {"outputs": [{"name", "label"}],
+#                                      "inputs": [...], "output", "input"}
+#   pixelia-sys audio-output <name>    make it the default speaker/headset
+#   pixelia-sys audio-input <name>     make it the default microphone
+#   pixelia-sys displays               JSON: [{"name", "size", "hz"}]
+#   pixelia-sys network                JSON: {"connections": [{"name", "type"}], "ip"}
+#   pixelia-sys about                  JSON: cpu, gpu, ram_gb, disk_free_gb,
+#                                      disk_total_gb, kernel
+#   pixelia-sys settings <page>        open a KDE settings page: display, sound,
+#                                      network, bluetooth, controller, system
+#   pixelia-sys setup                  run pixelia-setup again in a terminal
 
 set -uo pipefail
 
@@ -173,7 +184,124 @@ print(json.dumps({"image": ref.rsplit("/", 1)[-1], "built": booted.get("timestam
             fi
             echo; read -rp "Press Enter to close."'
         ;;
+    audio)
+        python3 - <<'AUDIO'
+import json, re, subprocess
+def pactl(*args):
+    r = subprocess.run(["pactl", *args], capture_output=True, text=True, timeout=10)
+    return r.stdout.strip() if r.returncode == 0 else ""
+def devices(kind):
+    try:
+        items = json.loads(pactl("-f", "json", "list", kind) or "[]")
+    except json.JSONDecodeError:
+        items = []
+    return [{"name": d["name"], "label": short(d.get("description") or d["name"])}
+            for d in items if not d["name"].endswith(".monitor")]
+def short(label):
+    # "GB205 ... Digital Stereo (HDMI) [DELL S2421HS]" -> "DELL S2421HS (HDMI)"
+    m = re.search(r"\[([^\]]+)\]\s*$", label)
+    if m and "HDMI" in label:
+        return m.group(1) + " (HDMI)"
+    if m and "DisplayPort" in label:
+        return m.group(1) + " (DISPLAYPORT)"
+    label = re.sub(r"\s+(Analog|Digital)?\s*(Stereo|Mono|Surround [0-9.]+)\s*$", "", label)
+    return re.sub(r"\s+Audio Device$", "", label).strip()
+print(json.dumps({
+    "outputs": devices("sinks"), "inputs": devices("sources"),
+    "output": pactl("get-default-sink"), "input": pactl("get-default-source"),
+}))
+AUDIO
+        ;;
+    audio-output|audio-input)
+        [ -n "${2:-}" ] || die "$1 needs a device name"
+        if [ "$1" = audio-output ]; then pactl set-default-sink "$2"; else pactl set-default-source "$2"; fi
+        ;;
+    displays)
+        kscreen-doctor -j 2>/dev/null | python3 -c '
+import json, sys
+try:
+    outputs = json.load(sys.stdin).get("outputs", [])
+except json.JSONDecodeError:
+    outputs = []
+out = []
+for o in outputs:
+    if not o.get("enabled"):
+        continue
+    mode = next((m for m in o.get("modes", []) if m.get("id") == o.get("currentModeId")), {})
+    size = mode.get("size", {})
+    out.append({"name": o.get("name", "?"), "size": "%sx%s" % (size.get("width", "?"), size.get("height", "?")),
+                "hz": round(mode.get("refreshRate", 0))})
+print(json.dumps(out))
+'
+        ;;
+    network)
+        python3 - <<'NET'
+import json, subprocess
+def nmcli(*args):
+    r = subprocess.run(["nmcli", "-t", *args], capture_output=True, text=True, timeout=10)
+    return r.stdout.splitlines() if r.returncode == 0 else []
+names = {"802-3-ethernet": "ethernet", "802-11-wireless": "wi-fi", "vpn": "vpn", "wireguard": "vpn"}
+conns = []
+for line in nmcli("-f", "NAME,TYPE", "connection", "show", "--active"):
+    name, _, kind = line.rpartition(":")
+    if kind in ("loopback", "bridge", "tun"):
+        continue
+    conns.append({"name": name.replace("\\:", ":"), "type": names.get(kind, kind)})
+ip = ""
+for line in nmcli("-f", "IP4.ADDRESS", "device", "show"):
+    addr = line.partition(":")[2].split("/")[0]
+    if addr and not addr.startswith("127."):
+        ip = addr
+        break
+print(json.dumps({"connections": conns, "ip": ip}))
+NET
+        ;;
+    about)
+        python3 - "$HOME" <<'ABOUT'
+import json, os, platform, re, shutil, subprocess, sys
+cpu = ""
+for line in open("/proc/cpuinfo"):
+    if line.startswith("model name"):
+        cpu = line.split(":", 1)[1].strip()
+        break
+gpu = ""
+try:
+    for line in subprocess.run(["lspci"], capture_output=True, text=True, timeout=10).stdout.splitlines():
+        if re.search(r"VGA|3D controller", line):
+            m = re.search(r"\[([^\]]*(GeForce|Radeon|Arc|Iris|UHD)[^\]]*)\]", line)
+            gpu = m.group(1) if m else line.split(":", 2)[-1].strip()
+            if m:
+                break
+except (OSError, subprocess.SubprocessError):
+    pass
+ram_kb = 0
+for line in open("/proc/meminfo"):
+    if line.startswith("MemTotal:"):
+        ram_kb = int(line.split()[1])
+disk = shutil.disk_usage(sys.argv[1])
+print(json.dumps({
+    "cpu": re.sub(r"\((R|TM)\)", "", cpu).replace("  ", " "), "gpu": gpu,
+    "ram_gb": round(ram_kb / 1024 / 1024), "disk_free_gb": round(disk.free / 1e9),
+    "disk_total_gb": round(disk.total / 1e9), "kernel": platform.release(),
+}))
+ABOUT
+        ;;
+    settings)
+        case "${2:-}" in
+            display) kcm=kcm_kscreen ;;
+            sound) kcm=kcm_pulseaudio ;;
+            network) kcm=kcm_networkmanagement ;;
+            bluetooth) kcm=kcm_bluetooth ;;
+            controller) kcm=kcm_gamecontroller ;;
+            system) kcm="" ;;
+            *) die "settings page must be display, sound, network, bluetooth, controller or system" ;;
+        esac
+        if [ -n "$kcm" ]; then detach systemsettings "$kcm"; else detach systemsettings; fi
+        ;;
+    setup)
+        detach konsole -e bash -lc 'pixelia-setup; echo; read -rp "Press Enter to close."'
+        ;;
     *)
-        die "usage: pixelia-sys <status|volume|mute|brightness|wifi|bluetooth|dnd|screenshot|suspend|reboot|poweroff|version|update-check|update|rollback> [value]"
+        die "usage: pixelia-sys <status|volume|mute|brightness|wifi|bluetooth|dnd|screenshot|suspend|reboot|poweroff|version|update-check|update|rollback|audio|audio-output|audio-input|displays|network|about|settings|setup> [value]"
         ;;
 esac

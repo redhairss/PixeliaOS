@@ -2,8 +2,17 @@ extends Control
 ## Screen 7: Config. Section list (LB/RB) and the Appearance settings:
 ## accent color, wallpaper, cursor set and size. Plus version, update,
 ## rollback and return to desktop. BOOT: open PixeliaOS when Kyle logs in.
+## DISPLAY, AUDIO, NETWORK, CONTROLLER and SYSTEM are ConfigSections
+## (sections/), built here and refreshed each time they're shown.
 
 const SECTIONS: Array[String] = ["APPEARANCE", "BOOT", "DISPLAY", "AUDIO", "NETWORK", "CONTROLLER", "SYSTEM"]
+const SECTION_SCRIPTS: Dictionary[String, Script] = {
+	"DISPLAY": preload("res://scenes/screens/config/sections/display_section.gd"),
+	"AUDIO": preload("res://scenes/screens/config/sections/audio_section.gd"),
+	"NETWORK": preload("res://scenes/screens/config/sections/network_section.gd"),
+	"CONTROLLER": preload("res://scenes/screens/config/sections/controller_section.gd"),
+	"SYSTEM": preload("res://scenes/screens/config/sections/system_section.gd"),
+}
 const WALLPAPER_NAMES: Dictionary[String, String] = {
 	"night_castle": "NIGHT CASTLE", "lantern_cliff": "LANTERN CLIFF", "plain": "PLAIN NIGHT",
 }
@@ -20,6 +29,8 @@ var _section_buttons: Array[Button] = []
 var _swatches: Dictionary[String, Button] = {} ## accent name -> swatch
 var _walls: Dictionary[String, Button] = {} ## wallpaper id -> thumb
 var _arrow_on: Texture2D
+## Section name -> its ConfigSection (the ones built in code).
+var _panels: Dictionary[String, ConfigSection] = {}
 var _arrow_off: Texture2D
 
 
@@ -31,6 +42,7 @@ func _ready() -> void:
 	_build_swatches()
 	_build_wallpapers()
 	_build_cursors()
+	_build_panels()
 	%Normal.pressed.connect(_set_cursor_large.bind(false))
 	%Large.pressed.connect(_set_cursor_large.bind(true))
 	%BootOn.pressed.connect(_set_login_autostart.bind(true))
@@ -38,7 +50,7 @@ func _ready() -> void:
 	%CheckUpdate.pressed.connect(_check_update)
 	# Rollback and update open a terminal window that explains and asks.
 	%Rollback.pressed.connect(HostSys.run.bind(["rollback"]))
-	# Phase 2: closing the shell returns to the KDE desktop.
+	# The shell is a fullscreen window on KDE, so closing it is returning to the desktop.
 	%Desktop.pressed.connect(get_tree().quit)
 	HostSys.version_changed.connect(_show_version)
 	HostSys.refresh_version()
@@ -66,8 +78,10 @@ func _set_section(s: String) -> void:
 	%SectionTitle.text = s
 	%Appearance.visible = s == "APPEARANCE"
 	%Boot.visible = s == "BOOT"
-	%Later.visible = s != "APPEARANCE" and s != "BOOT"
-	%Later.text = "%s SETTINGS COME IN A LATER PHASE." % s
+	for section_name: String in _panels:
+		_panels[section_name].visible = section_name == s
+	if _panels.has(s):
+		_panels[s].refresh()
 	for b: Button in _section_buttons:
 		var on: bool = b.text == s
 		b.set_pressed_no_signal(on)
@@ -76,8 +90,24 @@ func _set_section(s: String) -> void:
 		_swatches[App.ACCENTS.find_key(App.accent)].grab_focus()
 	elif s == "BOOT":
 		(%BootOn if App.login_autostart() else %BootOff).grab_focus()
+	elif _panels.has(s) and _panels[s].first_focus() != null:
+		_panels[s].first_focus().grab_focus()
 	else:
 		%CheckUpdate.grab_focus()
+
+
+## The code-built sections go right after BOOT in the right-hand column.
+func _build_panels() -> void:
+	var index: int = %Boot.get_index() + 1
+	for section_name: String in SECTION_SCRIPTS:
+		var panel: ConfigSection = SECTION_SCRIPTS[section_name].new()
+		panel.name = section_name.capitalize()
+		if "screen" in panel:
+			panel.set("screen", self)
+		%Boot.get_parent().add_child(panel)
+		%Boot.get_parent().move_child(panel, index)
+		index += 1
+		_panels[section_name] = panel
 
 
 func _set_login_autostart(on: bool) -> void:
