@@ -88,7 +88,6 @@ var is_live: bool = false:
 		live_since_msec = Time.get_ticks_msec() if value else 0
 		live_changed.emit(value)
 var live_since_msec: int = 0
-var active_scene: int = 0
 
 # ---- Mock data (Phase 1: no system calls) --------------------------------
 var projects: Array[Dictionary] = [
@@ -149,15 +148,6 @@ var _cover_cache: Dictionary[String, Texture2D] = {}
 ## Library game ids marked ★ favorite.
 var favorites: Dictionary[String, bool] = {}
 var selected_game_id: String = "retrodeck"
-
-var stream_scenes: Array[String] = ["[Your scene 1]", "[Your scene 2]", "[Your scene 3]", "[Your scene 4]"]
-
-## Stream audio mixer: channel name -> level out of 14 blocks.
-var audio_channels: Array[Dictionary] = [
-	{"name": "[MIC]", "level": 9},
-	{"name": "[DESKTOP AUDIO]", "level": 11},
-	{"name": "[MUSIC]", "level": 6},
-]
 
 ## Quick menu meters (out of 14 blocks) and toggles.
 var volume: int = 9

@@ -25,6 +25,7 @@ App="*res://autoload/app.gd"
 Cursors="*res://autoload/cursors.gd"
 Host="*res://autoload/host.gd"
 SystemStats="*res://autoload/system_stats.gd"
+Obs="*res://autoload/obs.gd"
 
 [display]
 

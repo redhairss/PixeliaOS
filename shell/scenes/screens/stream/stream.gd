@@ -1,6 +1,17 @@
 extends Control
 ## Screen 6: Stream. Go Live with on-air timer, devlog clip, replay, scene
-## picker, clip list and audio mixer. Phase 1: no OBS, so it's all mock state.
+## picker, clip list and audio mixer, all driven by OBS through the Obs
+## autoload. While OBS is closed it shows placeholders, and Go Live (or any
+## OBS button) opens OBS.
+
+## How many scene tiles and mixer channels fit.
+const MAX_SCENES: int = 4
+const MAX_CHANNELS: int = 4
+const PLACEHOLDER_SCENES: Array[String] = ["[Your scene 1]", "[Your scene 2]", "[Your scene 3]", "[Your scene 4]"]
+const PLACEHOLDER_CHANNELS: Array[String] = ["[MIC]", "[DESKTOP AUDIO]", "[MUSIC]"]
+## Mixer meters show the OBS fader: -60 dB (empty) to 0 dB (full).
+const METER_FLOOR_DB: float = -60.0
+const METER_BLOCKS: int = 14
 
 @onready var _go_live: GlyphButton = %GoLive
 @onready var _status: Label = %Status
@@ -10,29 +21,31 @@ extends Control
 @onready var _mixer: VBoxContainer = %Mixer
 
 var _scene_buttons: Array[Button] = []
+var _shown_scenes: Array[String] = []
+var _shown_channels: Array[String] = []
+## Channel name -> {"mute": Button, "meter": BlockMeter}.
+var _channels: Dictionary[String, Dictionary] = {}
 
 
 func _ready() -> void:
 	%TopBar.tab_chosen.connect(App.go_to)
 	%Handle.text = App.stream_handle
-	_go_live.pressed.connect(_toggle_live)
-	%RecordClip.pressed.connect(_clip)
-	%SaveReplay.pressed.connect(func() -> void: print("would run: obs: save replay buffer (last 30s)"))
-	for i: int in App.stream_scenes.size():
-		_scene_buttons.append(_make_scene(i))
-	for ch: Dictionary in App.audio_channels:
-		_mixer.add_child(_make_channel(ch))
+	_go_live.pressed.connect(Obs.toggle_stream)
+	%RecordClip.pressed.connect(Obs.toggle_clip)
+	%SaveReplay.pressed.connect(Obs.save_replay)
 	%Tick.timeout.connect(_refresh_timer)
 	App.accent_changed.connect(func(_c: Color) -> void: _refresh())
+	App.live_changed.connect(func(_live: bool) -> void: _refresh())
+	Obs.changed.connect(_refresh)
 	_refresh()
 	_go_live.grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"search", false, true):
-		_toggle_live()
+		Obs.toggle_stream()
 	elif event.is_action_pressed(&"alt_action", false, true):
-		_clip()
+		Obs.toggle_clip()
 	elif event.is_action_pressed(&"ui_cancel"):
 		App.go_to(&"home")
 	else:
@@ -40,23 +53,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-func _toggle_live() -> void:
-	App.is_live = not App.is_live
-	print("would run: obs: ", "start streaming" if App.is_live else "stop streaming")
-	_refresh()
-
-
-func _clip() -> void:
-	print("would run: obs: start recording devlog clip -> ~/Videos/Devlogs")
-
-
-func _switch_scene(i: int) -> void:
-	App.active_scene = i
-	print("would run: obs: switch to scene ", App.stream_scenes[i])
-	_refresh()
-
-
-## Redraw everything that depends on live state, accent or the active scene.
+## Redraw everything that depends on OBS state, live state or the accent.
 func _refresh() -> void:
 	var live: bool = App.is_live
 	var status_color: Color = App.ON_AIR if live else App.SYSTEM
@@ -67,10 +64,40 @@ func _refresh() -> void:
 	_go_live.theme_type_variation = &"EndStreamButton" if live else &"GoLiveButton"
 	_go_live.label = "END STREAM" if live else "GO LIVE"
 	_go_live.glyph = &"square" if live else &"dot"
+	%RecordClip.label = "STOP CLIP" if Obs.recording else "RECORD DEVLOG CLIP"
+	%SaveReplay.text = "SAVE REPLAY (LAST 30S)" if Obs.replay_active or not Obs.connected else "TURN ON REPLAY BUFFER"
+	%Platform.text = (Obs.platform if Obs.platform != "" else "STREAM SERVICE NOT SET") if Obs.connected else "[PLATFORM]"
+	%ObsNote.text = "OBS · CONNECTED ON PORT 4455" if Obs.connected else "OBS IS CLOSED\nGO LIVE OPENS IT"
 	_refresh_timer()
+	_refresh_scenes()
+	_refresh_mixer()
+	_refresh_clips()
+
+
+func _refresh_timer() -> void:
+	if not App.is_live:
+		_timer.text = "--:--:--"
+		return
+	var secs: int = (Time.get_ticks_msec() - App.live_since_msec) / 1000
+	_timer.text = "%02d:%02d:%02d" % [secs / 3600, (secs / 60) % 60, secs % 60]
+
+
+func _refresh_scenes() -> void:
+	var names: Array[String] = Obs.scenes.slice(0, MAX_SCENES) if Obs.connected else PLACEHOLDER_SCENES
+	if names != _shown_scenes:
+		var had_focus: bool = _scene_buttons.any(func(b: Button) -> bool: return b.has_focus())
+		for b: Button in _scene_buttons:
+			b.queue_free()
+		_scene_buttons.clear()
+		for scene: String in names:
+			_scene_buttons.append(_make_scene(scene))
+		_shown_scenes = names.duplicate()
+		if had_focus:
+			_go_live.grab_focus()
+	var live: bool = App.is_live
 	for i: int in _scene_buttons.size():
 		var b: Button = _scene_buttons[i]
-		var on: bool = i == App.active_scene
+		var on: bool = Obs.connected and _shown_scenes[i] == Obs.current_scene
 		var tag: Label = b.find_child("Tag", true, false)
 		var mark: PixelGlyph = b.find_child("Mark", true, false)
 		var tag_color: Color = App.SYSTEM
@@ -86,20 +113,49 @@ func _refresh() -> void:
 		Tile.set_selected_look(b, on)
 
 
-func _refresh_timer() -> void:
-	if not App.is_live:
-		_timer.text = "--:--:--"
-		return
-	var secs: int = (Time.get_ticks_msec() - App.live_since_msec) / 1000
-	_timer.text = "%02d:%02d:%02d" % [secs / 3600, (secs / 60) % 60, secs % 60]
+func _refresh_mixer() -> void:
+	var names: Array[String] = []
+	if Obs.connected:
+		for input: Dictionary in Obs.inputs.slice(0, MAX_CHANNELS):
+			names.append(input["name"])
+	else:
+		names = PLACEHOLDER_CHANNELS
+	if names != _shown_channels:
+		for child: Node in _mixer.get_children():
+			child.queue_free()
+		_channels.clear()
+		for channel: String in names:
+			_mixer.add_child(_make_channel(channel))
+		_shown_channels = names.duplicate()
+	for input: Dictionary in Obs.inputs:
+		if not _channels.has(input["name"]):
+			continue
+		var mute: Button = _channels[input["name"]]["mute"]
+		var meter: BlockMeter = _channels[input["name"]]["meter"]
+		mute.set_pressed_no_signal(input["muted"])
+		mute.text = "MUTED" if input["muted"] else "MUTE"
+		meter.muted = input["muted"]
+		var db: float = input["volume_db"]
+		meter.value = clampi(roundi((db - METER_FLOOR_DB) / -METER_FLOOR_DB * METER_BLOCKS), 0, METER_BLOCKS)
 
 
-func _make_scene(i: int) -> Button:
+func _refresh_clips() -> void:
+	var lines: PackedStringArray = []
+	for clip: Dictionary in Obs.recent_clips(2):
+		var d: Dictionary = Time.get_datetime_dict_from_unix_time(clip["modified"])
+		lines.append("%s · %s %d" % [String(clip["name"]).get_basename(), TopBar.MONTHS[d["month"] - 1], d["day"]])
+	if lines.is_empty():
+		lines.append("NO CLIPS YET")
+	lines.append("SAVED TO ~/%s" % Obs.DEVLOG_DIR)
+	%ClipsText.text = "\n".join(lines)
+
+
+func _make_scene(scene: String) -> Button:
 	var b := Button.new()
 	b.theme_type_variation = &"Tile"
 	b.custom_minimum_size = Vector2(0, 200)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.pressed.connect(_switch_scene.bind(i))
+	b.pressed.connect(Obs.set_scene.bind(scene))
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -128,7 +184,9 @@ func _make_scene(i: int) -> Button:
 	title.theme_type_variation = &"SmallLabel"
 	title.add_theme_font_override("font", load("res://theme/fonts/pixelify_700.tres"))
 	title.add_theme_font_size_override("font_size", 27)
-	title.text = App.stream_scenes[i]
+	title.text = scene
+	title.clip_text = true
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	col.add_child(tag_row)
 	col.add_child(spacer)
 	col.add_child(title)
@@ -138,7 +196,7 @@ func _make_scene(i: int) -> Button:
 	return b
 
 
-func _make_channel(ch: Dictionary) -> VBoxContainer:
+func _make_channel(channel: String) -> VBoxContainer:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 11)
 	var head := HBoxContainer.new()
@@ -146,22 +204,26 @@ func _make_channel(ch: Dictionary) -> VBoxContainer:
 	name_label.theme_type_variation = &"SmallLabel"
 	name_label.add_theme_font_size_override("font_size", 27)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_label.text = ch["name"]
+	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.text = channel.to_upper()
 	var meter := BlockMeter.new()
-	meter.block_count = 14
-	meter.value = ch["level"]
+	meter.block_count = METER_BLOCKS
+	meter.value = 0
 	meter.warn_from = 12
 	var mute := Button.new()
 	mute.theme_type_variation = &"MuteToggle"
 	mute.toggle_mode = true
 	mute.text = "MUTE"
 	mute.custom_minimum_size = Vector2(0, 48)
+	# The button shows OBS's state: ask OBS, and _refresh_mixer() sets it
+	# when OBS confirms (or puts it back if OBS is closed).
 	mute.toggled.connect(func(on: bool) -> void:
-		mute.text = "MUTED" if on else "MUTE"
-		meter.muted = on
-		print("would run: obs: ", "mute " if on else "unmute ", ch["name"]))
+		mute.set_pressed_no_signal(not on)
+		Obs.set_muted(channel, on))
 	head.add_child(name_label)
 	head.add_child(mute)
 	col.add_child(head)
 	col.add_child(meter)
+	_channels[channel] = {"mute": mute, "meter": meter}
 	return col

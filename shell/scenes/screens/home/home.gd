@@ -1,6 +1,6 @@
 extends Control
 ## Screen 3: Home. CONTINUE card (last project), STREAM card, PROJECTS row
-## and LIBRARY row. Phase 1: buttons print what they would run.
+## and LIBRARY row. The STREAM card follows OBS (see Obs).
 
 const TILE_SCENE: PackedScene = preload("res://scenes/components/tile.tscn")
 
@@ -14,8 +14,11 @@ func _ready() -> void:
 	_fill_projects()
 	_fill_library()
 	%StreamHandle.text = App.stream_handle
-	%GoLive.pressed.connect(_would_run.bind("obs --startstreaming (via obs-websocket)"))
-	%RecordClip.pressed.connect(_would_run.bind("obs: start recording devlog clip"))
+	%GoLive.pressed.connect(Obs.toggle_stream)
+	%RecordClip.pressed.connect(Obs.toggle_clip)
+	Obs.changed.connect(_refresh_stream_card)
+	App.live_changed.connect(func(_live: bool) -> void: _refresh_stream_card())
+	_refresh_stream_card()
 	%NewProject.pressed.connect(_would_run.bind("pixelia-dev new-project"))
 	%SeeAll.pressed.connect(App.go_to.bind(&"library"))
 	%SeeAll.icon = PixelGlyph.make_texture(&"play", 2, App.SOFT)
@@ -69,6 +72,26 @@ func _fill_library() -> void:
 	add.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add.pressed.connect(_would_run.bind("pixelia: add a game or app"))
 	_library_row.add_child(add)
+
+
+## LIVE/OFFLINE, scene and mic, and the Go Live / clip buttons.
+func _refresh_stream_card() -> void:
+	var live: bool = App.is_live
+	var color: Color = App.ON_AIR if live else App.MUTED
+	%Status.text = "LIVE" if live else "OFFLINE"
+	%Status.add_theme_color_override("font_color", color)
+	%Square.color = color
+	%Square.glyph = &"dot" if live else &"square"
+	if Obs.connected:
+		var mic: Dictionary = Obs.mic()
+		var mic_text: String = "" if mic.is_empty() else (" · MIC MUTED" if mic["muted"] else " · MIC ON")
+		%Scene.text = "SCENE: %s%s" % [Obs.current_scene.to_upper(), mic_text]
+	else:
+		%Scene.text = "OBS IS CLOSED · GO LIVE OPENS IT"
+	%GoLive.theme_type_variation = &"EndStreamButton" if live else &"GoLiveButton"
+	%GoLive.label = "END STREAM" if live else "GO LIVE"
+	%GoLive.glyph = &"square" if live else &"dot"
+	%RecordClip.text = "STOP CLIP" if Obs.recording else "RECORD DEVLOG CLIP"
 
 
 func _open_project(id: String) -> void:
