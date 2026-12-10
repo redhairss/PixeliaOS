@@ -106,6 +106,7 @@ layout_mode = 2
 theme_override_constants/separation = 19
 
 [node name="Label" type="Label" parent="Panel/Col/Pad/Row"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"SmallLabel"
@@ -113,6 +114,7 @@ theme_override_font_sizes/font_size = 24
 text = "P1 CONTROLLER"
 
 [node name="Battery" type="Control" parent="Panel/Col/Pad/Row"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 script = ExtResource("2_meter")
@@ -122,6 +124,7 @@ block_size = Vector2i(19, 29)
 gap = 4
 
 [node name="Level" type="Label" parent="Panel/Col/Pad/Row"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SystemLabel"
 theme_override_colors/font_color = Color(0.6627451, 0.6392157, 0.81960785, 1)

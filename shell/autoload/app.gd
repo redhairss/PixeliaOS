@@ -196,6 +196,13 @@ func load_steam_games(force: bool = false) -> void:
 		i += 1
 
 
+## "DEC 9, 2026" for a unix time, in this PC's time zone.
+func local_date(unix_time: int) -> String:
+	var bias_sec: int = int(Time.get_time_zone_from_system()["bias"]) * 60
+	var d: Dictionary = Time.get_datetime_dict_from_unix_time(unix_time + bias_sec)
+	return "%s %d, %d" % [TopBar.MONTHS[d["month"] - 1], d["day"], d["year"]]
+
+
 ## Start a game or app with pixelia-launch and tell the player how it went.
 func launch(args: Array, title: String) -> void:
 	var result: Dictionary = Host.execute("pixelia-launch", PackedStringArray(args))

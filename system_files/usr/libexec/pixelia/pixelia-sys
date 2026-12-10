@@ -1,0 +1,179 @@
+#!/bin/bash
+# pixelia-sys: system controls for the shell's Quick menu and Config screen.
+#
+#   pixelia-sys status                 JSON: volume, muted, brightness, wifi,
+#                                      bluetooth, dnd, battery (null = n/a)
+#   pixelia-sys volume <0-100>         speaker volume (PipeWire default sink)
+#   pixelia-sys mute <on|off>
+#   pixelia-sys brightness <0-100>     every monitor that supports DDC/CI
+#   pixelia-sys wifi <on|off>
+#   pixelia-sys bluetooth <on|off>
+#   pixelia-sys dnd <on|off>           Do Not Disturb (holds a notification
+#                                      inhibit while on)
+#   pixelia-sys screenshot             full screen to ~/Pictures/Screenshots
+#   pixelia-sys suspend|reboot|poweroff
+#   pixelia-sys version                JSON: image, build time, reboot pending
+#   pixelia-sys update-check           JSON: {"available": bool, "text": "..."}
+#   pixelia-sys update                 runs the update in a terminal window
+#   pixelia-sys rollback               asks, then rolls back in a terminal window
+
+set -uo pipefail
+
+RUN_DIR="${XDG_RUNTIME_DIR:-/tmp}"
+DND_PID="$RUN_DIR/pixelia-dnd.pid"
+DDC_BUSES="$RUN_DIR/pixelia-ddc-buses"
+
+die() { echo "pixelia-sys: $1" >&2; exit "${2:-1}"; }
+detach() { setsid -f "$@" >/dev/null 2>&1 < /dev/null; }
+json_bool() { if [ "$1" = 1 ]; then echo true; else echo false; fi; }
+on_off() { case "${1:-}" in on) return 0 ;; off) return 1 ;; *) die "expected on or off" ;; esac; }
+percent() { [[ "${1:-}" =~ ^[0-9]+$ ]] && [ "$1" -le 100 ] || die "expected a number 0-100"; }
+
+# I2C buses of monitors that answer DDC/CI, found once per login (detect is slow).
+ddc_buses() {
+    if [ ! -s "$DDC_BUSES" ]; then
+        ddcutil detect --brief 2>/dev/null \
+            | awk '/^Display /{d=1} /^Invalid display/{d=0} d && /I2C bus:/{sub(".*/dev/i2c-",""); print}' \
+            > "$DDC_BUSES"
+    fi
+    cat "$DDC_BUSES"
+}
+
+dnd_on() { [ -f "$DND_PID" ] && kill -0 "$(cat "$DND_PID")" 2>/dev/null; }
+
+status() {
+    local vol_line volume muted brightness wifi bluetooth battery bus
+    vol_line=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null)
+    volume=$(awk '{printf "%d", $2 * 100 + 0.5}' <<< "$vol_line")
+    [ -n "$volume" ] || volume=null
+    muted=$(json_bool "$([[ "$vol_line" == *MUTED* ]] && echo 1)")
+
+    brightness=null
+    bus=$(ddc_buses | head -n1)
+    if [ -n "$bus" ]; then
+        # "VCP 10 C <current> <max>"
+        brightness=$(ddcutil getvcp 10 --brief --bus "$bus" 2>/dev/null | awk '$1=="VCP" && $5>0 {printf "%d", 100*$4/$5 + 0.5}')
+        [ -n "$brightness" ] || brightness=null
+    fi
+
+    wifi=null
+    if nmcli -t -f TYPE device 2>/dev/null | grep -qx wifi; then
+        wifi=$(json_bool "$([ "$(nmcli radio wifi)" = enabled ] && echo 1)")
+    fi
+
+    bluetooth=null
+    local bt
+    bt=$(timeout 3 bluetoothctl show 2>/dev/null | awk '/Powered:/{print $2; exit}')
+    [ -n "$bt" ] && bluetooth=$(json_bool "$([ "$bt" = yes ] && echo 1)")
+
+    # A controller's battery: a power supply that belongs to a device (not the PC).
+    battery=null
+    for ps in /sys/class/power_supply/*; do
+        [ -r "$ps/capacity" ] && [ "$(cat "$ps/scope" 2>/dev/null)" = Device ] || continue
+        local name
+        name=$(cat "$ps/model_name" 2>/dev/null || basename "$ps")
+        battery=$(printf '{"name": "%s", "percent": %d}' "${name//\"/}" "$(cat "$ps/capacity")")
+        break
+    done
+
+    printf '{"volume": %s, "muted": %s, "brightness": %s, "wifi": %s, "bluetooth": %s, "dnd": %s, "battery": %s}\n' \
+        "$volume" "$muted" "$brightness" "$wifi" "$bluetooth" "$(json_bool "$(dnd_on && echo 1)")" "$battery"
+}
+
+case "${1:-}" in
+    status)
+        status
+        ;;
+    volume)
+        percent "${2:-}"
+        wpctl set-volume @DEFAULT_AUDIO_SINK@ "$2%"
+        ;;
+    mute)
+        if on_off "${2:-}"; then wpctl set-mute @DEFAULT_AUDIO_SINK@ 1; else wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; fi
+        ;;
+    brightness)
+        percent "${2:-}"
+        buses=$(ddc_buses)
+        [ -n "$buses" ] || die "no monitor answers brightness control (DDC/CI)" 2
+        for bus in $buses; do
+            ddcutil setvcp 10 "$2" --bus "$bus" --noverify >/dev/null 2>&1 &
+        done
+        wait
+        ;;
+    wifi)
+        if on_off "${2:-}"; then nmcli radio wifi on; else nmcli radio wifi off; fi
+        ;;
+    bluetooth)
+        if on_off "${2:-}"; then bluetoothctl power on >/dev/null; else bluetoothctl power off >/dev/null; fi
+        ;;
+    dnd)
+        if on_off "${2:-}"; then
+            dnd_on && exit 0
+            # Notifications stay inhibited for as long as this process lives.
+            setsid -f python3 -c '
+import os, sys
+from gi.repository import Gio, GLib
+bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+bus.call_sync("org.freedesktop.Notifications", "/org/freedesktop/Notifications",
+    "org.freedesktop.Notifications", "Inhibit",
+    GLib.Variant("(ssa{sv})", ("pixelia-shell", "Do Not Disturb from PixeliaOS", {})),
+    None, Gio.DBusCallFlags.NONE, -1, None)
+with open(sys.argv[1], "w") as f:
+    f.write(str(os.getpid()))
+GLib.MainLoop().run()
+' "$DND_PID" >/dev/null 2>&1 < /dev/null
+            for _ in 1 2 3 4 5 6 7 8 9 10; do dnd_on && exit 0; sleep 0.1; done
+            die "could not turn on Do Not Disturb"
+        else
+            dnd_on && kill "$(cat "$DND_PID")"
+            rm -f "$DND_PID"
+        fi
+        ;;
+    screenshot)
+        dir="$HOME/Pictures/Screenshots"
+        mkdir -p "$dir"
+        file="$dir/PixeliaOS $(date '+%Y-%m-%d %H-%M-%S').png"
+        spectacle --background --nonotify --fullscreen --output "$file" >/dev/null 2>&1 || die "screenshot failed"
+        echo "$file"
+        ;;
+    suspend|reboot|poweroff)
+        detach systemctl "$1"
+        ;;
+    version)
+        rpm-ostree status --json 2>/dev/null | python3 -c '
+import json, sys
+d = json.load(sys.stdin)["deployments"]
+booted = next((x for x in d if x.get("booted")), {})
+pending = any(x.get("staged") or (x.get("timestamp", 0) > booted.get("timestamp", 0)) for x in d if not x.get("booted"))
+ref = booted.get("container-image-reference", "")
+print(json.dumps({"image": ref.rsplit("/", 1)[-1], "built": booted.get("timestamp", 0), "reboot_pending": pending}))
+'
+        ;;
+    update-check)
+        out=$(rpm-ostree upgrade --check 2>&1 | grep -v '^Note:')
+        if grep -q "No updates available" <<< "$out"; then available=false; else available=true; fi
+        python3 -c 'import json, sys; print(json.dumps({"available": sys.argv[1] == "true", "text": sys.argv[2].strip()}))' "$available" "$out"
+        ;;
+    update)
+        detach konsole -e bash -c '
+            echo "Updating PixeliaOS (system, apps and firmware)..."; echo
+            ujust update
+            echo; read -rp "Done. Restart the PC to use the new version. Press Enter to close."'
+        ;;
+    rollback)
+        detach konsole -e bash -c '
+            echo "ROLLBACK: the next restart boots the PixeliaOS version you used before this one."
+            echo "Your files, games and projects are not touched. You can roll back again to undo it."
+            echo
+            read -rp "Type yes and press Enter to roll back (anything else cancels): " answer
+            if [ "$answer" = yes ]; then
+                rpm-ostree rollback && echo && echo "Done. Restart the PC to finish."
+            else
+                echo "Cancelled. Nothing changed."
+            fi
+            echo; read -rp "Press Enter to close."'
+        ;;
+    *)
+        die "usage: pixelia-sys <status|volume|mute|brightness|wifi|bluetooth|dnd|screenshot|suspend|reboot|poweroff|version|update-check|update|rollback> [value]"
+        ;;
+esac

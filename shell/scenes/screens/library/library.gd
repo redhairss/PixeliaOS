@@ -230,8 +230,7 @@ func _last_played(g: Dictionary) -> String:
 	var t: int = g.get("last_played", 0)
 	if t <= 0:
 		return "[--]"
-	var d: Dictionary = Time.get_datetime_dict_from_unix_time(t)
-	return "%s %d, %d" % [TopBar.MONTHS[d["month"] - 1], d["day"], d["year"]]
+	return App.local_date(t)
 
 
 ## "13 H 24 MIN", or [--] when unknown.

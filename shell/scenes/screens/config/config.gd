@@ -33,9 +33,14 @@ func _ready() -> void:
 	_build_cursors()
 	%Normal.pressed.connect(_set_cursor_large.bind(false))
 	%Large.pressed.connect(_set_cursor_large.bind(true))
-	%CheckUpdate.pressed.connect(func() -> void: print("would run: rpm-ostree upgrade --check"))
-	%Rollback.pressed.connect(func() -> void: print("would run: rpm-ostree rollback"))
-	%Desktop.pressed.connect(func() -> void: print("would run: return to KDE desktop session"))
+	%CheckUpdate.pressed.connect(_check_update)
+	# Rollback and update open a terminal window that explains and asks.
+	%Rollback.pressed.connect(HostSys.run.bind(["rollback"]))
+	# Phase 2: closing the shell returns to the KDE desktop.
+	%Desktop.pressed.connect(get_tree().quit)
+	HostSys.version_changed.connect(_show_version)
+	HostSys.refresh_version()
+	_show_version()
 	App.accent_changed.connect(func(_c: Color) -> void: _refresh())
 	_refresh()
 	_set_section(_section) # also focuses the current accent swatch
@@ -209,3 +214,41 @@ func _small_label(text: String) -> Label:
 	label.theme_type_variation = &"SystemLabel"
 	label.text = text
 	return label
+
+
+## "PIXELIAOS · LATEST" (the image tag) and the build date (or "RESTART TO UPDATE").
+func _show_version() -> void:
+	var v: Dictionary = HostSys.version
+	if v.is_empty():
+		%Version.text = "PIXELIAOS\nREADING VERSION..."
+		return
+	var built: String = "BUILT " + App.local_date(int(v["built"]))
+	var tag: String = String(v["image"]).get_slice(":", 1) if ":" in String(v["image"]) else String(v["image"])
+	%Version.text = "PIXELIAOS · %s\n%s" % [tag.to_upper(), "UPDATE READY: RESTART TO USE IT" if v["reboot_pending"] else built]
+
+
+## CHECK FOR UPDATE asks rpm-ostree (can take a few seconds); when an update
+## is waiting the button becomes INSTALL UPDATE, which runs it in a terminal.
+func _check_update() -> void:
+	var button: Button = %CheckUpdate
+	if button.has_meta(&"update_available"):
+		HostSys.run(["update"])
+		return
+	button.text = "CHECKING..."
+	button.disabled = true
+	HostSys.run(["update-check"], func(result: Dictionary) -> void:
+		if not is_instance_valid(button):
+			return # left the screen meanwhile
+		button.disabled = false
+		var data: Variant = JSON.parse_string(result["output"])
+		if result["code"] != 0 or not data is Dictionary:
+			button.text = "CHECK FOR UPDATE"
+			App.notify("COULD NOT CHECK FOR UPDATES")
+		elif data["available"]:
+			button.text = "INSTALL UPDATE"
+			button.set_meta(&"update_available", true)
+			App.notify("AN UPDATE IS AVAILABLE", false)
+		else:
+			button.text = "CHECK FOR UPDATE"
+			App.notify("PIXELIAOS IS UP TO DATE", false)
+		button.grab_focus())

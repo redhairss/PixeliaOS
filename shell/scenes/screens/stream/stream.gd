@@ -142,8 +142,7 @@ func _refresh_mixer() -> void:
 func _refresh_clips() -> void:
 	var lines: PackedStringArray = []
 	for clip: Dictionary in Obs.recent_clips(2):
-		var d: Dictionary = Time.get_datetime_dict_from_unix_time(clip["modified"])
-		lines.append("%s · %s %d" % [String(clip["name"]).get_basename(), TopBar.MONTHS[d["month"] - 1], d["day"]])
+		lines.append("%s · %s" % [String(clip["name"]).get_basename(), App.local_date(clip["modified"])])
 	if lines.is_empty():
 		lines.append("NO CLIPS YET")
 	lines.append("SAVED TO ~/%s" % Obs.DEVLOG_DIR)
