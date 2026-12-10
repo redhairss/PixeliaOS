@@ -3,7 +3,7 @@
 #
 #   pixelia-launch steam <appid>        a Steam game (steam://rungameid)
 #   pixelia-launch steam-bigpicture     Steam in Big Picture
-#   pixelia-launch flatpak <app-id>     a Flatpak app (RetroDECK, RuneLite, ...)
+#   pixelia-launch flatpak <app-id> [args...]  a Flatpak app (RetroDECK, RuneLite, OBS --minimize-to-tray, ...)
 #   pixelia-launch lutris <game-slug>   a Lutris game (FFXI/CatsEyeXI, City of Heroes, ...)
 #   pixelia-launch steam-details <appid>  the game's page in the Steam library
 #   pixelia-launch steam-verify <appid>   Steam checks the game's files
@@ -108,7 +108,7 @@ case "$1" in
     flatpak)
         [ -n "${2:-}" ] || die "flatpak needs an app id"
         have_flatpak "$2" || die "not installed (Flatpak $2)" 2
-        detach flatpak run "$2"
+        detach flatpak run "$2" "${@:3}"
         ;;
     lutris)
         [ -n "${2:-}" ] || die "lutris needs a game slug"

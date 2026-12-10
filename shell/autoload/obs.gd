@@ -10,6 +10,10 @@ extends Node
 ## drops requests when several go out in the same frame.
 
 signal changed
+## A new preview picture of the program scene (what viewers see).
+signal preview_frame(texture: Texture2D)
+## Stream health numbers updated (every HEALTH_TIME while live).
+signal health_changed
 
 const ObsWebsocket: GDScript = preload("res://addons/obs-websocket-gd/obs_websocket.gd")
 const HOST: String = "127.0.0.1"
@@ -19,6 +23,12 @@ const DEVLOG_DIR: String = "Videos/Devlogs" # in $HOME
 const OBS_APP: String = "com.obsproject.Studio"
 const RETRY_TIME: float = 2.0
 const CLIP_EXTENSIONS: PackedStringArray = ["mkv", "mp4", "mov", "flv", "webm"]
+## OBS always runs hidden in the tray; the shell is its remote.
+const OBS_ARGS: Array[String] = ["flatpak", OBS_APP, "--minimize-to-tray"]
+## Preview pictures: size and how often (about 10 a second).
+const PREVIEW_SIZE: Vector2i = Vector2i(640, 360)
+const PREVIEW_INTERVAL_MSEC: int = 100
+const HEALTH_TIME: float = 2.0
 
 var connected: bool = false
 var recording: bool = false
@@ -28,6 +38,14 @@ var scenes: Array[String] = []
 var current_scene: String = ""
 ## Audio sources, in OBS's order: {"name", "muted", "volume_db"}.
 var inputs: Array[Dictionary] = []
+## Sources in the program scene, top first: {"id": int, "name", "enabled"}.
+var scene_items: Array[Dictionary] = []
+## Stream health while live: {"kbps", "dropped", "total", "drop_pct",
+## "congestion", "fps", "cpu"}. Empty when offline.
+var health: Dictionary = {}
+var record_since_msec: int = 0
+## The Stream screen sets this while it shows the preview.
+var preview_wanted: bool = false
 
 var _ws: Node = null
 var _probe: StreamPeerTCP = null
@@ -39,6 +57,13 @@ var _pending_names: Dictionary[String, String] = {}
 ## True while a recording started by RECORD DEVLOG CLIP is running; its file
 ## is moved into ~/Videos/Devlogs when it stops.
 var _clip_running: bool = false
+var _started_obs: bool = false
+var _scene_items_id: String = ""
+var _screenshot_id: String = ""
+var _screenshot_sent_msec: int = 0
+var _last_bytes: int = -1
+var _last_bytes_msec: int = 0
+var _health_timer: Timer
 
 
 func _ready() -> void:
@@ -47,7 +72,26 @@ func _ready() -> void:
 	timer.timeout.connect(_try_connect)
 	add_child(timer)
 	timer.start()
+	_health_timer = Timer.new()
+	_health_timer.wait_time = HEALTH_TIME
+	_health_timer.timeout.connect(_ask_health)
+	add_child(_health_timer)
 	_try_connect()
+
+
+func _process(_delta: float) -> void:
+	# Preview pictures: one at a time, only while the Stream screen wants
+	# them and the shell is in front (no cost while a game is played).
+	if not preview_wanted or not connected or current_scene == "" or not DisplayServer.window_is_focused():
+		return
+	var now: int = Time.get_ticks_msec()
+	if _screenshot_id != "" and now - _screenshot_sent_msec < 2000:
+		return
+	if now - _screenshot_sent_msec < PREVIEW_INTERVAL_MSEC:
+		return
+	_screenshot_sent_msec = now
+	_screenshot_id = _request("GetSourceScreenshot", {"sourceName": current_scene, "imageFormat": "jpg",
+		"imageWidth": PREVIEW_SIZE.x, "imageHeight": PREVIEW_SIZE.y, "imageCompressionQuality": 70})
 
 
 #region Actions (buttons call these)
@@ -56,6 +100,30 @@ func _ready() -> void:
 func toggle_stream() -> void:
 	if _need_obs():
 		_request("ToggleStream")
+
+
+## RECORD / STOP RECORDING: a full recording, left in OBS's own folder.
+func toggle_record() -> void:
+	if not _need_obs():
+		return
+	if recording:
+		if _clip_running:
+			App.notify("A DEVLOG CLIP IS RECORDING · STOP IT WITH STOP CLIP")
+			return
+		_request("StopRecord")
+	else:
+		_request("StartRecord")
+
+
+## True while the running recording is a devlog clip.
+func is_clip_running() -> bool:
+	return _clip_running
+
+
+## Turn a source in the program scene on or off.
+func set_item_enabled(item_id: int, enabled: bool) -> void:
+	if _need_obs():
+		_request("SetSceneItemEnabled", {"sceneName": current_scene, "sceneItemId": item_id, "sceneItemEnabled": enabled})
 
 
 ## RECORD DEVLOG CLIP / STOP CLIP. OBS records to its usual folder (its
@@ -137,6 +205,17 @@ func _try_connect() -> void:
 	_probe = null
 	if status == StreamPeerTCP.STATUS_CONNECTED:
 		_open_socket()
+	elif not _started_obs:
+		# OBS isn't running: start it hidden, once per shell start (if Kyle
+		# quits it later, it stays closed until something needs it).
+		_started_obs = true
+		_start_obs()
+
+
+func _start_obs() -> void:
+	var result: Dictionary = Host.execute("pixelia-launch", PackedStringArray(OBS_ARGS), true)
+	if result["code"] != 0:
+		push_warning("Obs: could not start OBS: %s" % result["output"])
 
 
 func _open_socket() -> void:
@@ -174,6 +253,10 @@ func _on_closed() -> void:
 	replay_active = false
 	scenes.clear()
 	current_scene = ""
+	scene_items.clear()
+	health = {}
+	_health_timer.stop()
+	_screenshot_id = ""
 	inputs.clear()
 	_input_order.clear()
 	_input_state.clear()
@@ -187,7 +270,7 @@ func _on_closed() -> void:
 func _need_obs() -> bool:
 	if connected:
 		return true
-	App.launch(["flatpak", OBS_APP], "OBS")
+	_start_obs()
 	App.notify("OPENING OBS. TRY AGAIN WHEN IT'S UP", false)
 	return false
 
@@ -219,6 +302,9 @@ func _on_data(message: Object) -> void:
 func _on_response(type: String, ok: bool, comment: String, data: Dictionary, id: String) -> void:
 	if not ok:
 		_pending_names.erase(id)
+		if id == _screenshot_id:
+			_screenshot_id = ""
+			return
 		_on_failed(type, comment, id)
 		return
 	match type:
@@ -227,11 +313,32 @@ func _on_response(type: String, ok: bool, comment: String, data: Dictionary, id:
 			# OBS lists scenes bottom-up; reverse to match its Scenes panel.
 			for scene: Dictionary in data.get("scenes", []):
 				scenes.push_front(String(scene["sceneName"]))
-			current_scene = data.get("currentProgramSceneName", "")
+			_set_scene(data.get("currentProgramSceneName", ""))
 		"GetStreamStatus":
 			_set_live(data.get("outputActive", false), int(data.get("outputDuration", 0)))
+			_update_health_stream(data)
+			return
+		"GetStats":
+			if App.is_live:
+				health["fps"] = float(data.get("activeFps", 0.0))
+				health["cpu"] = float(data.get("cpuUsage", 0.0))
+				health_changed.emit()
+			return
+		"GetSourceScreenshot":
+			if id == _screenshot_id:
+				_screenshot_id = ""
+				_show_screenshot(String(data.get("imageData", "")))
+			return
+		"GetSceneItemList":
+			if id != _scene_items_id:
+				return
+			scene_items.clear()
+			# OBS lists items bottom-up; reverse to match its Sources panel.
+			for item: Dictionary in data.get("sceneItems", []):
+				scene_items.push_front({"id": int(item["sceneItemId"]), "name": String(item["sourceName"]), "enabled": bool(item["sceneItemEnabled"])})
 		"GetRecordStatus":
 			recording = data.get("outputActive", false)
+			record_since_msec = Time.get_ticks_msec() - int(data.get("outputDuration", 0)) if recording else 0
 		"GetReplayBufferStatus":
 			replay_active = data.get("outputActive", false)
 		"GetStreamServiceSettings":
@@ -259,7 +366,7 @@ func _on_response(type: String, ok: bool, comment: String, data: Dictionary, id:
 
 func _on_failed(type: String, comment: String, id: String) -> void:
 	match type:
-		"GetInputMute", "GetInputVolume", "GetReplayBufferStatus", "GetStreamServiceSettings":
+		"GetInputMute", "GetInputVolume", "GetReplayBufferStatus", "GetStreamServiceSettings", "GetSceneItemList", "GetStats", "GetStreamStatus":
 			return # not an audio source / replay buffer off: expected
 		"StartReplayBuffer", "SaveReplayBuffer":
 			App.notify("TURN ON THE REPLAY BUFFER IN OBS: SETTINGS > OUTPUT")
@@ -278,7 +385,10 @@ func _on_event(type: String, data: Dictionary) -> void:
 		"StreamStateChanged":
 			_set_live(data.get("outputActive", false), 0)
 		"RecordStateChanged":
+			var was_recording: bool = recording
 			recording = data.get("outputActive", false)
+			if recording and not was_recording:
+				record_since_msec = Time.get_ticks_msec()
 			if data.get("outputState", "") == "OBS_WEBSOCKET_OUTPUT_STOPPED":
 				_on_recording_stopped(data.get("outputPath", ""))
 		"ReplayBufferStateChanged":
@@ -286,7 +396,17 @@ func _on_event(type: String, data: Dictionary) -> void:
 		"ReplayBufferSaved":
 			App.notify("REPLAY SAVED: %s" % String(data.get("savedReplayPath", "")).get_file(), false)
 		"CurrentProgramSceneChanged":
-			current_scene = data.get("sceneName", "")
+			_set_scene(data.get("sceneName", ""))
+		"SceneItemEnableStateChanged":
+			if data.get("sceneName", "") != current_scene:
+				return
+			for item: Dictionary in scene_items:
+				if item["id"] == int(data.get("sceneItemId", -1)):
+					item["enabled"] = bool(data.get("sceneItemEnabled", true))
+		"SceneItemCreated", "SceneItemRemoved", "SceneItemListReindexed":
+			if data.get("sceneName", "") == current_scene:
+				_scene_items_id = _request("GetSceneItemList", {"sceneName": current_scene})
+			return
 		"SceneListChanged", "SceneNameChanged", "SceneCreated", "SceneRemoved":
 			_request("GetSceneList")
 			return
@@ -307,11 +427,76 @@ func _on_event(type: String, data: Dictionary) -> void:
 #endregion
 
 
+func _set_scene(scene: String) -> void:
+	if scene == current_scene and not scene_items.is_empty():
+		return
+	current_scene = scene
+	scene_items.clear()
+	if scene != "":
+		_scene_items_id = _request("GetSceneItemList", {"sceneName": scene})
+
+
 func _set_live(live: bool, duration_msec: int) -> void:
 	if live != App.is_live:
 		App.is_live = live
+		health = {}
+		_last_bytes = -1
+		if live:
+			_health_timer.start()
+			_ask_health()
+		else:
+			_health_timer.stop()
+		health_changed.emit()
 	if live and duration_msec > 0:
 		App.live_since_msec = Time.get_ticks_msec() - duration_msec
+
+
+func _ask_health() -> void:
+	if App.is_live:
+		_request("GetStreamStatus")
+		_request("GetStats")
+
+
+## Bitrate from the bytes sent since last time; drops and congestion as OBS
+## reports them.
+func _update_health_stream(data: Dictionary) -> void:
+	if not App.is_live:
+		return
+	var now: int = Time.get_ticks_msec()
+	var bytes: int = int(data.get("outputBytes", 0))
+	if _last_bytes >= 0 and now > _last_bytes_msec and bytes >= _last_bytes:
+		health["kbps"] = int((bytes - _last_bytes) * 8.0 / (now - _last_bytes_msec))
+	_last_bytes = bytes
+	_last_bytes_msec = now
+	var dropped: int = int(data.get("outputSkippedFrames", 0))
+	var total: int = int(data.get("outputTotalFrames", 0))
+	health["dropped"] = dropped
+	health["drop_pct"] = 100.0 * dropped / total if total > 0 else 0.0
+	health["congestion"] = float(data.get("outputCongestion", 0.0))
+	health_changed.emit()
+
+
+## 0–5 blocks for the connection meter: 5 = all good.
+func health_blocks() -> int:
+	if health.is_empty():
+		return 0
+	var blocks: int = 5 - ceili(clampf(health.get("congestion", 0.0), 0.0, 1.0) * 5.0)
+	var drop_pct: float = health.get("drop_pct", 0.0)
+	if drop_pct > 5.0:
+		blocks = mini(blocks, 1)
+	elif drop_pct > 1.0:
+		blocks = mini(blocks, 3)
+	return clampi(blocks, 1, 5)
+
+
+func _show_screenshot(data_url: String) -> void:
+	var comma: int = data_url.find(",")
+	if comma < 0:
+		return
+	var image := Image.new()
+	if image.load_jpg_from_buffer(Marshalls.base64_to_raw(data_url.substr(comma + 1))) != OK:
+		return
+	preview_frame.emit(ImageTexture.create_from_image(image))
 
 
 ## Move a finished devlog clip into ~/Videos/Devlogs.

@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scenes/components/glyph_button.gd" id="5_gbtn"]
 [ext_resource type="Script" path="res://scenes/components/pixel_glyph.gd" id="6_glyph"]
 [ext_resource type="Script" path="res://scenes/components/chat_panel.gd" id="7_chat"]
+[ext_resource type="Script" path="res://scenes/components/block_meter.gd" id="8_meter"]
 
 [node name="Stream" type="Control"]
 layout_mode = 3
@@ -49,29 +50,29 @@ active_tab = &"stream"
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/margin_left = 48
-theme_override_constants/margin_top = 37
+theme_override_constants/margin_top = 28
 theme_override_constants/margin_right = 48
 theme_override_constants/margin_bottom = 0
 
 [node name="Main" type="HBoxContainer" parent="Layout/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 32
+theme_override_constants/separation = 28
 
 [node name="Left" type="PanelContainer" parent="Layout/Margin/Main"]
-custom_minimum_size = Vector2(587, 0)
+custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 theme_type_variation = &"MenuBoxFlush"
 
 [node name="Pad" type="MarginContainer" parent="Layout/Margin/Main/Left"]
 layout_mode = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 28
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
 
 [node name="Col" type="VBoxContainer" parent="Layout/Margin/Main/Left/Pad"]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 12
 
 [node name="Head" type="HBoxContainer" parent="Layout/Margin/Main/Left/Pad/Col"]
 layout_mode = 2
@@ -106,7 +107,7 @@ theme_override_constants/separation = 0
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 34
 text = "ADHDGamerzzz"
 
 [node name="Platform" type="Label" parent="Layout/Margin/Main/Left/Pad/Col/Who"]
@@ -114,11 +115,11 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SystemLabel"
 theme_override_colors/font_color = Color(0.6627451, 0.6392157, 0.81960785, 1)
-theme_override_font_sizes/font_size = 29
+theme_override_font_sizes/font_size = 26
 text = "[PLATFORM] · [STREAM TITLE]"
 
 [node name="TimerBox" type="PanelContainer" parent="Layout/Margin/Main/Left/Pad/Col"]
-custom_minimum_size = Vector2(0, 160)
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
 theme_type_variation = &"Well"
 
@@ -137,30 +138,85 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SystemLabel"
-theme_override_font_sizes/font_size = 75
+theme_override_font_sizes/font_size = 56
 text = "--:--:--"
 horizontal_alignment = 1
 
 [node name="GoLive" type="Button" parent="Layout/Margin/Main/Left/Pad/Col"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 101)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 theme_type_variation = &"GoLiveButton"
-theme_override_font_sizes/font_size = 37
+theme_override_font_sizes/font_size = 34
 script = ExtResource("5_gbtn")
 
-[node name="RecordClip" type="Button" parent="Layout/Margin/Main/Left/Pad/Col"]
+[node name="Record" type="Button" parent="Layout/Margin/Main/Left/Pad/Col"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 69)
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 script = ExtResource("5_gbtn")
-label = "RECORD DEVLOG CLIP"
+label = "RECORD"
 
-[node name="SaveReplay" type="Button" parent="Layout/Margin/Main/Left/Pad/Col"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 69)
+[node name="Small" type="HBoxContainer" parent="Layout/Margin/Main/Left/Pad/Col"]
 layout_mode = 2
-text = "SAVE REPLAY (LAST 30S)"
+theme_override_constants/separation = 12
+
+[node name="RecordClip" type="Button" parent="Layout/Margin/Main/Left/Pad/Col/Small"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+script = ExtResource("5_gbtn")
+label = "CLIP"
+
+[node name="SaveReplay" type="Button" parent="Layout/Margin/Main/Left/Pad/Col/Small"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "REPLAY 30S"
+
+[node name="HealthHead" type="Label" parent="Layout/Margin/Main/Left/Pad/Col"]
+layout_mode = 2
+theme_type_variation = &"SectionHeading"
+text = "STREAM HEALTH"
+
+[node name="Health" type="PanelContainer" parent="Layout/Margin/Main/Left/Pad/Col"]
+layout_mode = 2
+theme_type_variation = &"Well"
+
+[node name="Col" type="VBoxContainer" parent="Layout/Margin/Main/Left/Pad/Col/Health"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HealthText" type="Label" parent="Layout/Margin/Main/Left/Pad/Col/Health/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+theme_override_colors/font_color = Color(0.6627451, 0.6392157, 0.81960785, 1)
+theme_override_font_sizes/font_size = 24
+text = "BITRATE --
+DROPPED --
+OBS FPS --
+OBS CPU --"
+
+[node name="HealthMeter" type="Control" parent="Layout/Margin/Main/Left/Pad/Col/Health/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("8_meter")
+block_count = 5
+value = 0
+block_size = Vector2i(58, 18)
+gap = 6
+
+[node name="HealthNote" type="Label" parent="Layout/Margin/Main/Left/Pad/Col/Health/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+theme_override_font_sizes/font_size = 24
+text = "SHOWS WHILE LIVE"
 
 [node name="Spacer" type="Control" parent="Layout/Margin/Main/Left/Pad/Col"]
 layout_mode = 2
@@ -170,15 +226,50 @@ size_flags_vertical = 3
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SystemLabel"
-theme_override_font_sizes/font_size = 27
-text = "OBS · REMOTE CONTROL ON PORT 4455
-PASSWORD SET BY PIXELIA-SETUP"
+theme_override_font_sizes/font_size = 24
+text = "OBS RUNS HIDDEN IN THE TRAY"
 autowrap_mode = 3
 
 [node name="Middle" type="VBoxContainer" parent="Layout/Margin/Main"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 19
+theme_override_constants/separation = 14
+
+[node name="Preview" type="PanelContainer" parent="Layout/Margin/Main/Middle"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 440)
+layout_mode = 2
+theme_type_variation = &"MenuBoxFlush"
+
+[node name="Picture" type="TextureRect" parent="Layout/Margin/Main/Middle/Preview"]
+unique_name_in_owner = true
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Empty" type="Label" parent="Layout/Margin/Main/Middle/Preview"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SystemLabel"
+theme_override_font_sizes/font_size = 30
+text = "NO PREVIEW · OBS IS CLOSED"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TagPad" type="MarginContainer" parent="Layout/Margin/Main/Middle/Preview"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+
+[node name="PreviewTag" type="Label" parent="Layout/Margin/Main/Middle/Preview/TagPad"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+theme_type_variation = &"SystemLabel"
+theme_override_font_sizes/font_size = 27
+text = "PREVIEW"
 
 [node name="ScenesHead" type="Label" parent="Layout/Margin/Main/Middle"]
 layout_mode = 2
@@ -188,30 +279,29 @@ text = "SCENES"
 [node name="Scenes" type="GridContainer" parent="Layout/Margin/Main/Middle"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 19
-theme_override_constants/v_separation = 19
-columns = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 5
 
-[node name="ClipsHead" type="Label" parent="Layout/Margin/Main/Middle"]
-layout_mode = 2
-theme_type_variation = &"SectionHeading"
-text = "DEVLOG CLIPS"
-
-[node name="Clips" type="PanelContainer" parent="Layout/Margin/Main/Middle"]
-custom_minimum_size = Vector2(0, 171)
-layout_mode = 2
-theme_type_variation = &"Well"
-
-[node name="ClipsText" type="Label" parent="Layout/Margin/Main/Middle/Clips"]
+[node name="SourcesHead" type="Label" parent="Layout/Margin/Main/Middle"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 0
-theme_type_variation = &"SystemLabel"
-theme_override_colors/font_color = Color(0.6627451, 0.6392157, 0.81960785, 1)
-theme_override_font_sizes/font_size = 28
-text = "[CLIP] · [LENGTH] · [DATE]
-[CLIP] · [LENGTH] · [DATE]
-SAVED TO ~/Videos/Devlogs"
+theme_type_variation = &"SectionHeading"
+text = "IN THIS SCENE"
+
+[node name="SourcesScroll" type="ScrollContainer" parent="Layout/Margin/Main/Middle"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="Sources" type="GridContainer" parent="Layout/Margin/Main/Middle/SourcesScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 3
 
 [node name="Right" type="PanelContainer" parent="Layout/Margin/Main"]
 unique_name_in_owner = true

@@ -1,17 +1,16 @@
 extends Control
-## Screen 6: Stream. Go Live with on-air timer, devlog clip, replay, scene
-## picker, clip list, and a right column that swaps between the audio mixer
-## and Twitch chat (View button / F2, or the AUDIO · CHAT tabs). All driven by
-## OBS through the Obs autoload; chat comes from the Twitch autoload. While OBS is closed it shows placeholders, and Go Live (or any
-## OBS button) opens OBS.
+## Screen 6: Stream, the remote for OBS (which runs hidden in the tray).
+## Left: Go Live with on-air timer, Record, devlog clip, replay and stream
+## health. Middle: a live preview of what viewers see, the scene strip and
+## on/off switches for the sources in the current scene. Right: audio mixer or
+## Twitch chat (View button / F2, or the AUDIO · CHAT tabs). OBS state comes
+## from the Obs autoload, chat from the Twitch autoload.
 
-## How many scene tiles and mixer channels fit. Past 4 scenes the tiles get
-## shorter (3 rows of 2) so the block keeps its height.
+## Scenes sit in one row under the preview.
 const MAX_SCENES: int = 6
-const SCENE_TILE_HEIGHT: int = 200
-const SCENE_TILE_HEIGHT_SHORT: int = 128
+const SCENE_TILE_HEIGHT: int = 84
 const MAX_CHANNELS: int = 4
-const PLACEHOLDER_SCENES: Array[String] = ["[Your scene 1]", "[Your scene 2]", "[Your scene 3]", "[Your scene 4]"]
+const PLACEHOLDER_SCENES: Array[String] = ["[Scene 1]", "[Scene 2]", "[Scene 3]", "[Scene 4]", "[Scene 5]"]
 const PLACEHOLDER_CHANNELS: Array[String] = ["[MIC]", "[DESKTOP AUDIO]", "[MUSIC]"]
 ## Mixer meters show the OBS fader: -60 dB (empty) to 0 dB (full).
 const METER_FLOOR_DB: float = -60.0
@@ -33,22 +32,26 @@ var _shown_scenes: Array[String] = []
 var _shown_channels: Array[String] = []
 ## Channel name -> {"mute": Button, "meter": BlockMeter}.
 var _channels: Dictionary[String, Dictionary] = {}
-## Clip file -> length in seconds, from pixelia-dev clips (asked in the
-## background, once per new clip).
-var _clip_seconds: Dictionary = {}
-var _asking_lengths: bool = false
+var _source_buttons: Array[Button] = []
+## [scene, [item ids]] the source switches were built for.
+var _shown_sources: Array = []
 
 
 func _ready() -> void:
 	%TopBar.tab_chosen.connect(App.go_to)
 	%Handle.text = App.stream_handle
 	_go_live.pressed.connect(Obs.toggle_stream)
+	%Record.pressed.connect(Obs.toggle_record)
 	%RecordClip.pressed.connect(Obs.toggle_clip)
 	%SaveReplay.pressed.connect(Obs.save_replay)
 	%Tick.timeout.connect(_refresh_timer)
 	App.accent_changed.connect(func(_c: Color) -> void: _refresh())
 	App.live_changed.connect(func(_live: bool) -> void: _refresh())
 	Obs.changed.connect(_refresh)
+	Obs.health_changed.connect(_refresh_health)
+	Obs.preview_frame.connect(func(texture: Texture2D) -> void: %Picture.texture = texture)
+	Obs.preview_wanted = true
+	tree_exiting.connect(func() -> void: Obs.preview_wanted = false)
 	var tabs := ButtonGroup.new()
 	%AudioTab.button_group = tabs
 	%ChatTab.button_group = tabs
@@ -113,17 +116,32 @@ func _refresh() -> void:
 	_go_live.theme_type_variation = &"EndStreamButton" if live else &"GoLiveButton"
 	_go_live.label = "END STREAM" if live else "GO LIVE"
 	_go_live.glyph = &"square" if live else &"dot"
-	%RecordClip.label = "STOP CLIP" if Obs.recording else "RECORD DEVLOG CLIP"
-	%SaveReplay.text = "SAVE REPLAY (LAST 30S)" if Obs.replay_active or not Obs.connected else "TURN ON REPLAY BUFFER"
+	var clip: bool = Obs.is_clip_running()
+	%RecordClip.label = "STOP CLIP" if clip else "CLIP"
+	%RecordClip.glyph = &"square" if clip else &"dot"
+	%Record.glyph = &"square" if Obs.recording and not clip else &"dot"
+	%SaveReplay.text = "REPLAY 30S" if Obs.replay_active or not Obs.connected else "REPLAY OFF"
 	%Platform.text = (Obs.platform if Obs.platform != "" else "STREAM SERVICE NOT SET") if Obs.connected else "[PLATFORM]"
-	%ObsNote.text = "OBS · CONNECTED ON PORT 4455" if Obs.connected else "OBS IS CLOSED\nGO LIVE OPENS IT"
+	%ObsNote.text = "OBS RUNS HIDDEN IN THE TRAY\nITS TRAY ICON OPENS SETTINGS" if Obs.connected else "OBS IS STARTING OR CLOSED\nGO LIVE OPENS IT"
+	%Empty.visible = not Obs.connected
+	if not Obs.connected:
+		%Picture.texture = null
+	%PreviewTag.text = ("ON AIR · " if live else "PREVIEW · ") + Obs.current_scene.to_upper() if Obs.connected else ""
+	%PreviewTag.add_theme_color_override("font_color", App.ON_AIR if live else App.TEXT)
 	_refresh_timer()
 	_refresh_scenes()
+	_refresh_sources()
 	_refresh_mixer()
-	_refresh_clips()
+	_refresh_health()
 
 
 func _refresh_timer() -> void:
+	var clip: bool = Obs.is_clip_running()
+	if Obs.recording and not clip:
+		var rec: int = (Time.get_ticks_msec() - Obs.record_since_msec) / 1000
+		%Record.label = "STOP RECORDING  %d:%02d:%02d" % [rec / 3600, (rec / 60) % 60, rec % 60]
+	else:
+		%Record.label = "RECORD (CLIP RUNNING)" if clip else "RECORD"
 	if not App.is_live:
 		_timer.text = "--:--:--"
 		return
@@ -138,9 +156,9 @@ func _refresh_scenes() -> void:
 		for b: Button in _scene_buttons:
 			b.queue_free()
 		_scene_buttons.clear()
-		var tile_height: int = SCENE_TILE_HEIGHT if names.size() <= 4 else SCENE_TILE_HEIGHT_SHORT
+		_scenes.columns = maxi(names.size(), 1)
 		for scene: String in names:
-			_scene_buttons.append(_make_scene(scene, tile_height))
+			_scene_buttons.append(_make_scene(scene, SCENE_TILE_HEIGHT))
 		_shown_scenes = names.duplicate()
 		if had_focus:
 			_go_live.grab_focus()
@@ -189,46 +207,6 @@ func _refresh_mixer() -> void:
 		meter.value = clampi(roundi((db - METER_FLOOR_DB) / -METER_FLOOR_DB * METER_BLOCKS), 0, METER_BLOCKS)
 
 
-func _refresh_clips() -> void:
-	var lines: PackedStringArray = []
-	var clips: Array[Dictionary] = Obs.recent_clips(2)
-	for clip: Dictionary in clips:
-		var parts: PackedStringArray = [String(clip["name"]).get_basename()]
-		var length: String = _length_text(_clip_seconds.get(clip["name"], 0))
-		if length != "":
-			parts.append(length)
-		parts.append(App.local_date(clip["modified"]))
-		lines.append(" · ".join(parts))
-	# Not while recording: the newest file is still growing.
-	if not Obs.recording and not _asking_lengths and clips.any(func(c: Dictionary) -> bool: return not _clip_seconds.has(c["name"])):
-		_asking_lengths = true
-		Host.run_async("pixelia-dev", PackedStringArray(["clips", Obs.home_path(Obs.DEVLOG_DIR)]), _on_clip_lengths)
-	if lines.is_empty():
-		lines.append("NO CLIPS YET")
-	lines.append("SAVED TO ~/%s" % Obs.DEVLOG_DIR)
-	%ClipsText.text = "\n".join(lines)
-
-
-func _on_clip_lengths(result: Dictionary) -> void:
-	_asking_lengths = false
-	var data: Variant = JSON.parse_string(result["output"]) if result["code"] == 0 else null
-	if not data is Dictionary:
-		# No lengths (don't ask again for these); names and dates still show.
-		data = {}
-		for clip: Dictionary in Obs.recent_clips(2):
-			data[clip["name"]] = 0
-	_clip_seconds.merge(data, true)
-	if is_inside_tree():
-		_refresh_clips()
-
-
-## "1:05" for a clip length, "" when unknown.
-static func _length_text(seconds: int) -> String:
-	if seconds <= 0:
-		return ""
-	return "%d:%02d" % [seconds / 60, seconds % 60]
-
-
 func _make_scene(scene: String, height: int) -> Button:
 	var b := Button.new()
 	b.theme_type_variation = &"Tile"
@@ -239,9 +217,9 @@ func _make_scene(scene: String, height: int) -> Button:
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side: String in ["left", "right"]:
-		margin.add_theme_constant_override("margin_" + side, 19)
+		margin.add_theme_constant_override("margin_" + side, 14)
 	for side: String in ["top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 16)
+		margin.add_theme_constant_override("margin_" + side, 10)
 	var col := VBoxContainer.new()
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var tag_row := HBoxContainer.new()
@@ -262,7 +240,7 @@ func _make_scene(scene: String, height: int) -> Button:
 	var title := Label.new()
 	title.theme_type_variation = &"SmallLabel"
 	title.add_theme_font_override("font", load("res://theme/fonts/pixelify_700.tres"))
-	title.add_theme_font_size_override("font_size", 27)
+	title.add_theme_font_size_override("font_size", 22)
 	title.text = scene
 	title.clip_text = true
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -273,6 +251,68 @@ func _make_scene(scene: String, height: int) -> Button:
 	b.add_child(margin)
 	_scenes.add_child(b)
 	return b
+
+
+## On/off switches for the current scene's sources (lit = showing).
+func _refresh_sources() -> void:
+	var ids: Array = Obs.scene_items.map(func(item: Dictionary) -> int: return item["id"])
+	var key: Array = [Obs.current_scene, ids]
+	if key != _shown_sources:
+		var had_focus: bool = _source_buttons.any(func(b: Button) -> bool: return b.has_focus())
+		for b: Button in _source_buttons:
+			b.queue_free()
+		_source_buttons.clear()
+		for item: Dictionary in Obs.scene_items:
+			var b := Button.new()
+			b.theme_type_variation = &"QuickToggle"
+			b.toggle_mode = true
+			b.custom_minimum_size = Vector2(0, 52)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.clip_text = true
+			b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			b.text = String(item["name"]).to_upper()
+			var item_id: int = item["id"]
+			# Shows OBS's state: ask OBS, and the refresh after its answer sets it.
+			b.toggled.connect(func(on: bool) -> void:
+				b.set_pressed_no_signal(not on)
+				Obs.set_item_enabled(item_id, on))
+			%Sources.add_child(b)
+			_source_buttons.append(b)
+		_shown_sources = key
+		if had_focus:
+			(_scene_buttons[0] if not _scene_buttons.is_empty() else _go_live).grab_focus()
+	for i: int in _source_buttons.size():
+		_source_buttons[i].set_pressed_no_signal(Obs.scene_items[i]["enabled"])
+	%SourcesHead.text = "IN THIS SCENE" if not Obs.scene_items.is_empty() or not Obs.connected else "IN THIS SCENE · NO SOURCES"
+
+
+func _refresh_health() -> void:
+	var h: Dictionary = Obs.health
+	var meter: BlockMeter = %HealthMeter
+	if h.is_empty():
+		%HealthText.text = "BITRATE   --\nDROPPED   --\nOBS FPS   --\nOBS CPU   --"
+		meter.value = 0
+		%HealthNote.text = "SHOWS WHILE LIVE"
+		%HealthNote.add_theme_color_override("font_color", App.SYSTEM)
+		return
+	%HealthText.text = "BITRATE   %s KBPS\nDROPPED   %d · %.1f%%\nOBS FPS   %d\nOBS CPU   %.1f%%" % [
+		_thousands(h.get("kbps", 0)), h.get("dropped", 0), h.get("drop_pct", 0.0), roundi(h.get("fps", 0.0)), h.get("cpu", 0.0)]
+	var blocks: int = Obs.health_blocks()
+	var color: Color = App.accent if blocks >= 4 else (App.LANTERN if blocks >= 2 else App.ON_AIR)
+	meter.value = blocks
+	meter.modulate = Color.WHITE
+	%HealthNote.text = "CONNECTION GOOD" if blocks >= 4 else ("CONNECTION SHAKY" if blocks >= 2 else "CONNECTION BAD")
+	%HealthNote.add_theme_color_override("font_color", color)
+	meter.warn_from = 0 if blocks < 4 else -1
+
+
+static func _thousands(n: int) -> String:
+	var s: String = str(n)
+	var out: String = ""
+	while s.length() > 3:
+		out = "," + s.right(3) + out
+		s = s.left(s.length() - 3)
+	return s + out
 
 
 func _make_channel(channel: String) -> VBoxContainer:
