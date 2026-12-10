@@ -518,12 +518,14 @@ func go_to(screen: StringName) -> void:
 func load_steam_games(force: bool = false) -> void:
 	if steam_loaded and not force:
 		return
+	var first: bool = not steam_loaded
 	steam_loaded = true
 	_steam_games.clear()
 	var parsed: Variant = JSON.parse_string(Host.query("pixelia-steam-list"))
 	if not parsed is Array:
 		_rebuild_library()
-		notify("COULD NOT READ THE STEAM LIBRARY")
+		if first: # say it once, not on every Library visit
+			notify("COULD NOT READ THE STEAM LIBRARY")
 		return
 	var i: int = 0
 	for s: Dictionary in parsed:

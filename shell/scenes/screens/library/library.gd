@@ -18,7 +18,9 @@ var _covers: Dictionary[String, Button] = {}
 
 
 func _ready() -> void:
-	App.load_steam_games()
+	# Read Steam again on every visit (fast): new installs and fresh play
+	# times show up without restarting the shell.
+	App.load_steam_games(true)
 	%TopBar.tab_chosen.connect(App.go_to)
 	%TopBar.shoulders_switch_tabs = false
 	_build_chips()
