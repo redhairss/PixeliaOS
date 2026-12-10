@@ -22,6 +22,7 @@ config/icon="res://assets/art/logo-crystal.png"
 [autoload]
 
 App="*res://autoload/app.gd"
+Cursors="*res://autoload/cursors.gd"
 
 [display]
 

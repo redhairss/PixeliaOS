@@ -7,6 +7,7 @@ const NO_QUICK_MENU: Array[StringName] = [&"boot", &"title"]
 
 @onready var _screen_host: Control = %ScreenHost
 @onready var _quick_menu: QuickMenu = %QuickMenu
+@onready var _wipe: PixelWipe = %Wipe
 
 var _current: Node = null
 
@@ -23,10 +24,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		_quick_menu.open()
 
 
-func _on_screen_changed(screen: StringName) -> void:
+func _on_screen_changed(_screen: StringName) -> void:
 	if _quick_menu.visible:
 		_quick_menu.close()
-	var packed: PackedScene = load(App.SCREENS[screen])
+	if _current == null:
+		_swap() # first screen: no wipe
+		return
+	if _wipe.is_busy():
+		return # mid-wipe: _swap() will pick up the newest App.current_screen
+	_wipe.cover()
+	await _wipe.covered
+	_swap()
+	_wipe.uncover()
+
+
+## Replace the current screen with App.current_screen.
+func _swap() -> void:
+	var packed: PackedScene = load(App.SCREENS[App.current_screen])
 	if _current != null:
 		_current.queue_free()
 	_current = packed.instantiate()

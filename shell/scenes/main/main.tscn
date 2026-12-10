@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/main/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/overlays/quick_menu.tscn" id="2_quick"]
+[ext_resource type="Script" path="res://scenes/components/pixel_wipe.gd" id="3_wipe"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -33,3 +34,14 @@ grow_vertical = 2
 [node name="QuickMenu" parent="." instance=ExtResource("2_quick")]
 unique_name_in_owner = true
 layout_mode = 1
+
+[node name="Wipe" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_wipe")

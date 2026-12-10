@@ -22,6 +22,7 @@ var _done: bool = false
 
 
 func _ready() -> void:
+	Cursors.set_loading(true)
 	_bar.value = 0
 	for c: Array in CHECKS:
 		_checks.add_child(_make_check(c))
@@ -54,6 +55,7 @@ func _finish() -> void:
 	if _done:
 		return
 	_done = true
+	Cursors.set_loading(false)
 	App.go_to(&"title")
 
 

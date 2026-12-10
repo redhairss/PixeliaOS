@@ -6,6 +6,7 @@ signal accent_changed(color: Color)
 signal screen_changed(screen: StringName)
 signal wallpaper_changed(id: String)
 signal live_changed(live: bool)
+signal cursor_size_changed(large: bool)
 
 # ---- Palette (see CLAUDE.md) --------------------------------------------
 const NIGHT := Color("#0B0A1A")
@@ -72,8 +73,11 @@ var wallpaper: String = "night_castle":
 		wallpaper = value
 		wallpaper_changed.emit(value)
 
-## Cursor size from Config: false = NORMAL (2x), true = LARGE (3x). Step 7.
-var cursor_large: bool = false
+## Cursor size from Config: false = NORMAL (2x), true = LARGE (3x).
+var cursor_large: bool = false:
+	set(value):
+		cursor_large = value
+		cursor_size_changed.emit(value)
 
 ## Stream state (mock: no OBS yet).
 var is_live: bool = false:
