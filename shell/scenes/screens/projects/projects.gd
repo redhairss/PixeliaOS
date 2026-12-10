@@ -110,12 +110,27 @@ func _open_folder() -> void:
 	_dev("folder")
 
 
+## PUSH TO ITCH: butler uploads export/ to the project's itch.io page. The
+## first time, ask which page (saved per project).
 func _push_itch() -> void:
-	var target: String = _project()["itch"]
-	if target == "":
-		print("Push to itch: %s has no itch.io page set yet" % _project()["name"])
+	var p: Dictionary = _project()
+	if p["itch"] == "":
+		var id: String = p["id"]
+		ChoiceMenu.open_over(self, "ITCH.IO PAGE", [
+			{"text": "SAVE AND PUSH", "action": _save_itch.bind(id, true)},
+			{"text": "JUST SAVE", "action": _save_itch.bind(id, false)},
+		], "Type it as your itch name / game / channel, like redhairss/the-drift:linux. Butler uploads the project's export folder there.",
+			{"placeholder": "USER/GAME:CHANNEL", "validate": App.check_itch_target})
 		return
-	Host.run("pixelia-dev", PackedStringArray(["itch", _project()["folder"], target]))
+	App.notify("PUSHING %s TO ITCH.IO" % String(p["name"]).to_upper(), false)
+	Host.run("pixelia-dev", PackedStringArray(["itch", p["folder"], p["itch"]]))
+
+
+func _save_itch(target: String, id: String, push: bool) -> void:
+	App.set_itch_target(id, target)
+	App.notify("ITCH.IO PAGE SAVED: %s" % target.to_upper(), false)
+	if push:
+		_push_itch()
 
 
 ## Run a pixelia-dev action on the selected project's folder.

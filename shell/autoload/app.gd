@@ -90,7 +90,7 @@ var cursor_large: bool = false:
 		cursor_size_changed.emit(value)
 		save_settings()
 
-## Stream state (mock: no OBS yet).
+## Stream state, kept in step with OBS by the Obs autoload.
 var is_live: bool = false:
 	set(value):
 		is_live = value
@@ -210,6 +210,12 @@ func load_settings() -> void:
 		for c: Variant in custom:
 			if c is Dictionary and c.get("name") is String and get_project(project_id(c["name"])).is_empty():
 				_append_custom_project(c["name"], String(c.get("kind", "2d")))
+	var itch: Variant = cfg.get_value("projects", "itch", {})
+	if itch is Dictionary:
+		for id: Variant in itch:
+			var p: Dictionary = get_project(String(id))
+			if not p.is_empty() and itch[id] is String:
+				p["itch"] = itch[id]
 	var last: String = cfg.get_value("projects", "last", last_project_id)
 	if not get_project(last).is_empty():
 		last_project_id = last
@@ -239,6 +245,11 @@ func save_settings() -> void:
 	cfg.set_value("look", "cursor_large", cursor_large)
 	cfg.set_value("projects", "last", last_project_id)
 	cfg.set_value("projects", "custom", custom_projects)
+	var itch: Dictionary = {}
+	for p: Dictionary in projects:
+		if p["itch"] != "":
+			itch[p["id"]] = p["itch"]
+	cfg.set_value("projects", "itch", itch)
 	cfg.set_value("library", "favorites", favorites.keys())
 	cfg.set_value("library", "added", added_games)
 	DirAccess.make_dir_recursive_absolute(settings_path.get_base_dir())
@@ -345,6 +356,21 @@ func _append_custom_project(project_name: String, kind: String) -> String:
 		"itch": "",
 	})
 	return id
+
+
+## itch.io push target "user/game:channel" for butler, or "" if it's wrong.
+func check_itch_target(target: String) -> String:
+	if RegEx.create_from_string("^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+:[A-Za-z0-9._-]+$").search(target) == null:
+		return "TYPE IT LIKE redhairss/the-drift:linux".to_upper()
+	return ""
+
+
+func set_itch_target(id: String, target: String) -> void:
+	var p: Dictionary = get_project(id)
+	if p.is_empty():
+		return
+	p["itch"] = target
+	save_settings()
 
 
 func set_favorite(id: String, on: bool) -> void:
